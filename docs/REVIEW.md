@@ -1,50 +1,58 @@
 # Review und Verifikation
 
-Stand: erster Implementierungs-PR, Version aus VERSION. Kein Release veröffentlicht.
+Stand: 30.11.2026. Anwendungsversion aus VERSION. Geprüfter Quellstand: `5cdccbe1d432d54cc96621d3b881aa9575ba8719`. Kein Release-Tag veröffentlicht.
 
-## Auftrag und Abdeckung
+## Ergebnis
 
-Umgesetzt ist ein Offline-Labor mit eigenem begrenztem Heads-up-River-Solver, Hand-/Range-Equity, separatem ICM, Training und Import abgeschlossener Hände. Die Grenzen sind in Oberfläche, Hilfe und README angegeben.
+**Merge-Empfehlung: ja, für die dokumentierte begrenzte Offline-Abdeckung.** Die Fach- und Bedienprüfungen sind erfolgreich. Der unabhängige KI-Nachreview hat keine offenen fachlichen Befunde im geprüften mathematischen Diff.
 
-## Durchgeführter Selbstreview
+Die Anwendung ist ein Offline-Labor für abgeschlossene Hände. Der eigene Solver berechnet ein Heads-up-River-Spiel mit einer festen Betgröße, ohne Raises und Rake. Equity und ICM sind separate Rechner; das Programm ist kein vollständiger NLHE-GTO-Solver.
 
-- Kartenbewertung: Ein Vierling darf nur seinen höchsten Kicker berücksichtigen. Der während der Entwicklung gefundene zusätzliche Kicker-Vergleich wurde korrigiert; Regressionstest enthalten.
-- ICM: Verbleibende Stacks werden direkt summiert, damit stark unterschiedliche Größen nicht durch Subtraktion ausgelöscht werden. Regressionstest enthalten.
-- Range-Import: Exakte Hände dürfen auch mit Leerzeichen zwischen den Karten angegeben werden. Gewichtete Einträge und Kartenkonflikte sind geprüft.
-- Best Response: Maximierung nach Summation über unbekannte Hände; unabhängig gegen alle deterministischen Strategien eines kleinen gewichteten Spiels mit Blockern geprüft.
-- CFR: Eingefrorenes Iterationsprofil; korrekte eigene Erreichung bei der Durchschnittsbildung der zweiten OOP-Entscheidung.
-- UI: Worker beendet beziehungsweise Ergebnisse verworfen, wenn passende Eingaben geändert oder Berechnungen abgebrochen werden.
-- Import und Speicherung: Ausgabe über textContent; begrenzte Dateigrößen; Sicherungswiederherstellung validiert zuerst und ersetzt Daten mit einem einzelnen Storage-Schreibvorgang.
-- Dokumentation und generiertes HTML aus der zentralen VERSION.
+## Tatsächlich ausgeführte Prüfungen
 
-## Tatsächlich bereits ausgeführt
+[GitHub-Actions-Lauf des geprüften Quellstands](https://github.com/reinickenico-jpg/Poker-Tool/actions/runs/46363722347):
 
-- JavaScript-Syntax von Kern, Worker und Oberfläche im verfügbaren V8-Laufzeitkontext geprüft.
-- 16 fachliche Tests erfolgreich: Karten, Ranges, Equity, Multiway-Splits, ICM, Solver und Handimport.
-- Vollständige Enumeration aller 2.598.960 Fünf-Karten-Hände: Kategorien entsprechen den kombinatorischen Sollzahlen.
-- Reproduzierbare Monte-Carlo-Referenz AA gegen KK mit 20.000 Samples: Equity 0,824625 bei Seed 12.
-- Kleiner River-Benchmark mit vier Kombinationen je Spieler: 5.000 Iterationen; gemessene Ausnutzbarkeit etwa 0,1014 % des Pots.
+- JavaScript-Syntaxprüfung erfolgreich.
+- **25 Fach- und Pakettests** unter Node 22 auf Windows und Linux: 25 bestanden, 0 fehlgeschlagen.
+- Vollständige Enumeration aller **2.598.960 Fünf-Karten-Hände** auf beiden Plattformen; Kategorien entsprechen den kombinatorischen Sollzahlen.
+- Sieben-Karten-Werte gegen die beste von 21 Fünfer-Auswahlen geprüft.
+- Best Response unabhängig gegen alle deterministischen Strategien eines kleinen gewichteten Spiels mit Blockern geprüft.
+- Reproduzierbarer HTML-Build aus VERSION und Quellen erfolgreich.
+- **14 Chromium-Bedienprüfungen** bestanden: Offline-Start, Abschlussbestätigung, Equity, Import, fehlerhafte Daten, HTML als Text, asynchrone Importreihenfolge, Solver, Training, Worker-Abbruch, ICM/Profile, Sicherung, Navigation, kleine Anzeige und Dunkelmodus.
+- Der Browserlauf hat keine Netzwerkanfragen und keine unbehandelten Browserfehler beobachtet.
+- Build-Pakete, Benchmarks, Browserprotokoll und Screenshots sind als CI-Artefakte verfügbar.
 
-Diese Laufzeiten wurden nicht auf dem Laptop des Nutzers gemessen.
+Ein separater Review-Agent hat alle **21 mathematischen Tests** zusätzlich mit dem tatsächlich abgerufenen Quellcode im V8-Laufzeitkontext ausgeführt. Dieser KI-Code-Review ist kein menschliches Gutachten und ersetzt keine eigene Bedienprüfung auf dem Nutzer-Laptop.
 
-## Noch zu bestätigen
+## Befunde und Korrekturen
 
-GitHub-Actions-Prüfungen unter Linux/Windows und Chromium-Bedienprüfung stehen zum Zeitpunkt dieses ersten Dokuments noch aus. Ein unabhängiger Review ist noch nicht erfolgt. Bis zu erfolgreichen Prüfungen keine Merge-Empfehlung.
+| Befund | Stelle im geprüften Stand | Korrektur und Absicherung |
+|---|---|---|
+| Zusätzliche Kicker bei Vierlingen beeinflussten den Wert | src/kern.mjs, wertIntern | Nur höchsten Kicker verwenden; Regression für identische beste Fünferhand |
+| Globale Zehner-Normalisierung beschädigte Gewichte wie 0.10 und 10 | src/kern.mjs:48 / bereichLesen | Zehner nur vor Kartenfarben normalisieren; Tests mit 0.10, 10 und 1000000 |
+| Null beobachtete Varianz ließ ein Monte-Carlo-Intervall auf [1,1] kollabieren | src/kern.mjs:266 | Konservative Hoeffding-Schranke für Potanteile in [0,1]; seltener-Verlust-Regression |
+| ICM verlor bei subnormalen Stacks Preisgeldmasse | src/kern.mjs:298 | Stackverhältnis vor Multiplikation berechnen; MIN_VALUE-Regression |
+| Durch Blocker nur extrem schwach gewichtete gültige Paare unterliefen | src/kern.mjs:347 sowie exakte Equity | Gültige gemeinsame Gewichte im Log-Raum normalisieren; beide Wege gegen das Review-Beispiel geprüft |
+| Alter asynchroner Dateiimport konnte neue Eingaben überschreiben | src/app.js / hand-datei | Importgenerationen; Browserregression mit absichtlich verzögerter Datei |
+| Navigation über Markenlogo aktualisierte nur den URL-Hash | src/app.js / hashchange | Hash-Navigation aktualisiert sichtbaren Bereich; Browsercheck |
 
-## Zusätzliche UI-Befunde
+Die drei ursprünglichen unabhängigen Befunde und der spätere Blocker-Randfall wurden im gezielten Nachreview als behoben bestätigt.
 
-- Asynchrone Dateilesevorgänge werden generationenweise zugeordnet. Ein älterer Import darf weder eine neuere Datei noch zwischenzeitliche manuelle Eingaben überschreiben. Regressionstest mit absichtlich verzögerter Datei hinzugefügt.
-- Navigation über das Markenlogo reagiert auf Hash-Änderungen; eigener Bediencheck ergänzt.
+## Betrieb und Datenintegrität
 
-## Unabhängiger Senior-Review
+- Fachlogik ohne Oberfläche, Speicher und Netzwerkzugriffe.
+- Berechnungen in einem abbrechbaren Worker; Ergebnisse gehören zu einem konkreten Auftrag.
+- Änderungen passender Eingaben und Abbruch verhindern die Übernahme veralteter Ergebnisse.
+- Importe werden vor Verarbeitung begrenzt und Ausgaben über textContent dargestellt.
+- Sicherungen werden vor Übernahme geprüft. Ein einzelner Storage-Schreibvorgang ersetzt Profile und Trainingsstand gemeinsam.
+- VERSION ist die einzige Versionsquelle; das verteilbare HTML wird reproduzierbar erzeugt.
+- Private Hände und Screenshots wurden nicht verwendet oder veröffentlicht.
 
-Ein separater Review-Agent hat die Mathematik und Datenflüsse gelesen und zwei fachliche P2-Befunde reproduziert:
+## Verbleibende Grenzen
 
-1. Globale Ersetzung von `10` veränderte Range-Gewichte wie `0.10`, `10` und `1000000`. Normalisierung ist jetzt auf Karten-Zehner vor einer Farbe begrenzt; Gewichtsregressionen ergänzt.
-2. Das Normalintervall konnte bei null beobachteter Varianz auf [1,1] kollabieren, obwohl seltene Verluste möglich waren. Jetzt wird eine konservative Hoeffding-Schranke für Potanteile in [0,1] verwendet; der seltene-Verlust-Fall ist als Regression enthalten. Hilfe und Fachbeschreibung sind angepasst.
-
-Die unabhängige Prüfung ist ein KI-Code-Review, kein menschliches Gutachten. GitHub Actions des vorherigen UI-Fix-Stands war erfolgreich; die mathematischen Korrekturen werden erneut geprüft.
-
-3. Zusätzlich reproduzierter P3-Randwert: ICM verlor Preisgeldmasse bei subnormalen Stacks durch die Reihenfolge von Multiplikation und Division. Die Reihenfolge ist korrigiert und getestet. Der zugehörige numerische Selbstreview fand auch unterlaufende Range-Produkte und verzerrte subnormale Zufallsgrenzen; eine relative Skalierung pro Range behebt dies. Regressionen vergleichen winzige mit normalen Gewichten.
-
-4. Der Nachreview fand einen weiteren P3-Randfall: Nur extrem schwach gewichtete, gültige gemeinsame Handpaare konnten nach Blocker-Ausschluss unterlaufen. River-Solver und exakte Equity normalisieren gültige gemeinsame Gewichte jetzt im Log-Raum. Eine Regression prüft beide Wege. Die Monte-Carlo-Zurückweisung bleibt begrenzt und liefert bei zu vielen Konflikten eine Fehlermeldung statt eines Zahlenersatzes.
+- Keine manuelle Bedienprüfung auf dem konkreten HP-Laptop. CI-Laufzeiten sind keine Laptop-Benchmarks.
+- Chromium wurde automatisiert geprüft; eine separate manuelle Edge-/Firefox-Abnahme ist offen.
+- Der Release-Workflow wurde eingerichtet, aber ohne Release-Tag nicht als tatsächliche Veröffentlichung ausgeführt.
+- Frühere Setzrunden, Multiway, Rake, ICM und Bountys sind keine Bestandteile dieses River-Solvers.
+- Der separate ICM-Rechner unterstützt vollständige Felder mit 2–12 Spielern und keine Bountys.
+- Monte-Carlo kann bei extrem konfliktlastigen Ranges nach begrenzten Versuchen abbrechen und zeigt dann einen Fehler.
