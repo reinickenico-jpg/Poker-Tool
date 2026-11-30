@@ -20,7 +20,10 @@ if (process.argv.includes("--check")) {
   await mkdir(path.join(root, "dist"), { recursive: true });
   await writeFile(path.join(root, "Poker-Labor.html"), html, "utf8");
   await writeFile(path.join(root, "dist/Poker-Labor.html"), html, "utf8");
-  for (const name of ["README.md", "HILFE.md", "VERSION", "LICENSE"]) {
+  for (const name of ["START_HIER.txt", "README.md", "HILFE.md", "CHANGELOG.md", "VERSION", "LICENSE",
+    "docs/ALLE_STREETS.md", "docs/SOLVER.md", "docs/REVIEW.md",
+    "beispiel/hand-beispiel.json", "beispiel/handverlauf.txt", "beispiel/river-multiway.json", "beispiel/button-100-sb-400-bb-10.json"]) {
+    await mkdir(path.dirname(path.join(root, "dist", name)), { recursive: true });
     await writeFile(path.join(root, "dist", name), await lesen(name), "utf8");
   }
   console.log("Offline-Paket gebaut: dist/Poker-Labor.html, Version " + version);

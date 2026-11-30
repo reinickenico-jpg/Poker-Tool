@@ -32,7 +32,7 @@
     <button class="nav-item" data-tab="icm"><span aria-hidden="true">▥</span> Turnier &amp; ICM</button>
     <button class="nav-item" data-tab="hilfe"><span aria-hidden="true">?</span> Hilfe</button>
   </nav>
-  <div class="side-bottom"><span class="status-dot"></span> Lokal auf deinem Gerät<br><small>Version 0.1.0 · ohne Konto</small></div>
+  <div class="side-bottom"><span class="status-dot"></span> Lokal auf deinem Gerät<br><small>Version 0.2.0 · ohne Konto</small></div>
 </aside>
 <main>
   <header class="topbar"><span>STUDIEREN. VERSTEHEN. TRAINIEREN.</span><span class="pill">Offline · Kostenlos</span></header>
@@ -169,10 +169,10 @@
     </div>
     <div class="panel coverage"><h2>Abdeckung dieser Version</h2><table><thead><tr><th>Bereich</th><th>Verfügbar</th></tr></thead><tbody><tr><td>Alle Setzrunden</td><td>Experimenteller Strategieentwurf für Preflop bis River, 2–9 Sitze, Positionen und individuelle Stacks; kein GTO-Nachweis</td></tr><tr><td>River-Referenzsolver</td><td>2–9 Spieler, Größenraster, Raises, All-ins, Sidepots, Rake und exakte einseitige Best Responses</td></tr><tr><td>Equity</td><td>Preflop bis River, 2 bis 9 Spieler gegen eingegebene Ranges</td></tr><tr><td>ICM</td><td>Exakte Preisgeldanteile für 2 bis 12 Spieler</td></tr><tr><td>Training</td><td>Erreichbare Entscheidungen deiner letzten River-Lösung</td></tr><tr><td>Handanalyse</td><td>Manuelle Eingabe, JSON und abgeschlossener PokerStars-ähnlicher Text</td></tr><tr><td>Weitere Solver-Abdeckung</td><td>Vollständige NLHE-Qualitätsmessung und ICM-/Bounty-Strategien offen</td></tr></tbody></table></div>
   </section>
-  <footer>Dein Poker-Labor · 0.1.0 <span>Berechnete Modelle. Sichtbare Annahmen.</span></footer>
+  <footer>Dein Poker-Labor · 0.2.0 <span>Berechnete Modelle. Sichtbare Annahmen.</span></footer>
 </main>
 </div>
-<script id="app-config" type="application/json">{"version":"0.1.0","regeln":{"sitzNamen":{"2":["BTN/SB","BB"],"3":["SB","BB","BTN"],"4":["SB","BB","CO","BTN"],"5":["SB","BB","UTG","CO","BTN"],"6":["SB","BB","UTG","HJ","CO","BTN"],"7":["SB","BB","UTG","UTG+1","HJ","CO","BTN"],"8":["SB","BB","UTG","UTG+1","LJ","HJ","CO","BTN"],"9":["SB","BB","UTG","UTG+1","UTG+2","LJ","HJ","CO","BTN"]},"alleStrassenInfosMax":100000,"alleStrassenSchritteMax":256,"alleStrassenEpisodenMax":500000,"alleStrassenAuswertungenMax":5000,"alleStrassenExploration":0.6,"multiwayKnotenMax":12000,"multiwayTiefeMax":256,"multiwayProduktMax":50000,"multiwayFaelleMax":4096,"multiwayZellenMax":6000000,"multiwayInfosMax":120000,"multiwayRangeMax":1326,"multiwayAnzeigeMax":128,"multiwayIterationenMax":500000,"spielerMax":9,"icmSpielerMax":12,"riverKombosMax":64,"equitySamplesMax":50000,"iterationenMax":20000,"laufzeitMaxMs":15000,"dateiMaxBytes":200000,"laufzeitStandardMs":8000,"equityAlpha":0.05,"modell":"river-eine-bet-v1"}}</script>
+<script id="app-config" type="application/json">{"version":"0.2.0","regeln":{"sitzNamen":{"2":["BTN/SB","BB"],"3":["SB","BB","BTN"],"4":["SB","BB","CO","BTN"],"5":["SB","BB","UTG","CO","BTN"],"6":["SB","BB","UTG","HJ","CO","BTN"],"7":["SB","BB","UTG","UTG+1","HJ","CO","BTN"],"8":["SB","BB","UTG","UTG+1","LJ","HJ","CO","BTN"],"9":["SB","BB","UTG","UTG+1","UTG+2","LJ","HJ","CO","BTN"]},"alleStrassenInfosMax":100000,"alleStrassenSchritteMax":256,"alleStrassenEpisodenMax":500000,"alleStrassenAuswertungenMax":5000,"alleStrassenExploration":0.6,"multiwayKnotenMax":12000,"multiwayTiefeMax":256,"multiwayProduktMax":50000,"multiwayFaelleMax":4096,"multiwayZellenMax":6000000,"multiwayInfosMax":120000,"multiwayRangeMax":1326,"multiwayAnzeigeMax":128,"multiwayIterationenMax":500000,"spielerMax":9,"icmSpielerMax":12,"riverKombosMax":64,"equitySamplesMax":50000,"iterationenMax":20000,"laufzeitMaxMs":15000,"dateiMaxBytes":200000,"laufzeitStandardMs":8000,"equityAlpha":0.05,"modell":"river-eine-bet-v1"}}</script>
 <script id="worker-source" type="text/plain">/**
  * Poker-Labor: deterministische Fachlogik ohne Oberfläche oder Netzwerk.
  * Karten: Rang 2..A, Farbe c/d/h/s, intern Rangindex * 4 + Farbe.
