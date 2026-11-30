@@ -10,18 +10,18 @@ Kostenloses **Offline-Training und nachträgliche Handanalyse** mit eigenem math
 
 Alternativ auf GitHub die Datei **Poker-Labor.html** öffnen und **Download raw file** verwenden. Diese eine HTML-Datei enthält die vollständige Anwendung. Eine Python-, Node- oder Solver-Installation ist für die Benutzung nicht erforderlich.
 
-Aktuelle Entwicklung: Branch **feature/offline-poker-labor**. Version: [VERSION](VERSION). Anleitung: [HILFE.md](HILFE.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
+Aktuelle Erweiterung: Branch **feature/multiway-rake**. Version: [VERSION](VERSION). Anleitung: [HILFE.md](HILFE.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 ## Was funktioniert?
 
 | Bereich | Tatsächliche Abdeckung |
 |---|---|
-| Eigener Solver | Full-tree CFR für ein begrenztes Heads-up-River-Spiel: eine frei gewählte feste Betgröße; Check/Bet, Fold/Call; keine Raises, kein Rake |
-| Qualitätsprüfung | Exakte Best Response im angegebenen River-Modell; Ausnutzbarkeit, Iterationen, Rechenzeit und gültige Handpaare |
+| Eigener Solver | Generisches Chance-Sampling-CFR für 2–9 River-Spieler, variable Bet-/Raisegrößen, All-ins, Sidepots und Rake; lokale Ressourcenlimits gelten |
+| Qualitätsprüfung | Exakte einseitige Best Responses in der vollständigen privaten Modellverteilung; EVs und Verbesserung je Spieler, Iterationen und gesamte Rechenzeit |
 | Equity | No-Limit Hold'em, Preflop bis River, 2–9 Spieler gegen selbst eingegebene gewichtete Ranges |
 | Enumeration | Exakte River-Equity, wenn das Produkt der Range-Größen höchstens 100.000 ist; sonst reproduzierbares Monte-Carlo |
 | Turnier | Exaktes Malmuth-Harville-ICM für 2–12 verbleibende Spieler mit vollständigen Stacks |
-| Training | Erreichbare Entscheidungen der zuletzt berechneten River-Strategie; Feedback über Frequenzen und Modell-EV |
+| Training | Erreichbare, trainierte Entscheidungen der zuletzt berechneten Mehrspieler-River-Strategie; Feedback über Frequenzen und Modell-EV |
 | Abgeschlossene Hände | Manuelle Eingabe, eigenes JSON-Format oder genau eine PokerStars-ähnliche Text-Hand mit SUMMARY |
 | Lokale Daten | Turnierprofile und Trainingsstatistik im Browser; Sicherung und Wiederherstellung als JSON |
 
@@ -29,7 +29,9 @@ Die Oberfläche zeigt **Aktionshäufigkeit**, **Equity** und **Ausnutzbarkeit** 
 
 ## Grenzen
 
-Das River-Spiel ist eine dokumentierte Abstraktion, kein vollständiger No-Limit-Hold'em-Solver. Preflop-/Flop-/Turn-Strategien, Multiway-Strategien, Rake und ICM-Terminalwerte sind in diesem Solver noch nicht enthalten. Der ICM-Rechner ist separat; KO, PKO und Mystery Bounty werden nicht bewertet.
+Das Zukunftsraster der Einsatzgrößen ist eine dokumentierte Abstraktion. Der Solver hat keine strategische Raise-Obergrenze; zu große Spielbäume werden abgelehnt. Die Oberfläche verwendet eine vollständige private Kartenverteilung und bietet kein automatisches Szenariensampling an. Eine allgemeine CFR-Konvergenzgarantie für Multiway oder variablen Rake besteht nicht; deshalb werden tatsächliche einseitige Verbesserungen gemessen.
+
+Der Strategie-Solver startet weiterhin auf dem River. Preflop-/Flop-/Turn-Strategien sowie ICM- und Bounty-Terminalwerte sind noch nicht enthalten. ICM ist separat. Jackpot- und Promo-Abzüge sind nicht Bestandteil des Rake-Modells.
 
 Eine Equity ist keine GTO-Strategie. Für mehrere Gegner wird die gemeinsame Range-Verteilung unter Ausschluss widersprüchlicher Karten verwendet. Das konservative 95-%-Intervall nach Hoeffding betrifft die Monte-Carlo-Stichprobe und erfasst keine fehlerhaften Range-Annahmen.
 
@@ -72,7 +74,8 @@ GitHub Actions prüft Mathematik, Syntax und Paket auf Linux und Windows. Eine s
 
 | Datei | Aufgabe |
 |---|---|
-| src/kern.mjs | Karten, Ranges, Equity, ICM, eigener River-CFR-Solver und Handtextimport |
+| src/kern.mjs | Karten, Ranges, Equity, ICM, Handtextimport und geprüfter Referenzsolver |
+| src/spiel.mjs | Mehrspieler-Setzlogik, Sidepots, Rake, generischer CFR-Solver und Best Responses |
 | src/app.js | Bedienoberfläche und Worker-Steuerung |
 | src/style.css | Zentrales Theme einschließlich Dunkelmodus und kleinen Displays |
 | src/index.template.html | Oberfläche, Hilfe und Offline-Worker-Vorlage |
@@ -84,3 +87,11 @@ GitHub Actions prüft Mathematik, Syntax und Paket auf Linux und Windows. Eine s
 | docs/REVIEW.md | Review-Befunde und tatsächlich durchgeführte Prüfungen |
 
 Arbeitsweise: [CLAUDE.md](CLAUDE.md) und [Prompt_Anweisung_Senior_Entwickler.md](Prompt_Anweisung_Senior_Entwickler.md). Lizenz: [MIT](LICENSE).
+
+## Neu: Multiway, Einsatzgrößen und Rake
+
+Im River-Solver Spielerzahl, eigene Ranges und Reststacks wählen. Betgrößen werden als Potprozente eingegeben; Raises beziehen sich auf den Pot nach Call. All-in und zusätzliche Minimum-Größen sind zuschaltbar. Eine River-Historie erlaubt den Einstieg nach beliebigen legalen bisherigen Beträgen.
+
+Rake ist mit Prozent, Cap pro Hand, Chipeinheit, Rundung und Verteilung auf Pots frei konfigurierbar. Ungerufene Beiträge werden vor Rake zurückgegeben. Beispielwerte sind keine Anbieterprofile. Hauptpot und zusätzliche bereits bestehende Sidepots sind getrennt vor Rake einzugeben.
+
+Die gesamte Konfiguration kann als River-Modell exportiert und später wieder geladen werden. Ein synthetisches Beispiel liegt in [beispiel/river-multiway.json](beispiel/river-multiway.json). Details: HILFE.md und docs/SOLVER.md. Als nächster Minor-Release ist 0.2.0 vorgesehen; VERSION wird im Release-PR aktualisiert.

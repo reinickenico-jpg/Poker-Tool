@@ -59,31 +59,96 @@ Mehrere zusammengefügte Hände werden abgelehnt. Universelle Parser für alle A
 
 **Eingaben exportieren** speichert die Angaben als JSON. Der Import führt noch keine strategische Bewertung durch.
 
-## River-Solver
+## River-Solver: Multiway, Größen und Rake
 
-1. Fünf Boardkarten eingeben.
-2. Eine vollständige Modellrange für OOP und IP eingeben.
-3. Pot, feste Betgröße und verfügbaren effektiven Reststack in derselben Einheit eingeben.
-4. Iterationengrenze und Qualitätsziel wählen.
-5. **Strategie berechnen** starten.
+Ein vollständiges synthetisches Eingabebeispiel liegt in **beispiel/river-multiway.json**. Über **Modell laden** kann es übernommen werden.
 
-OOP handelt zuerst. Sein Check erlaubt IP einen Check oder eine Bet. Gegen jede Bet gibt es Fold oder Call. Das Modell enthält **eine Betgröße, keine Raises und keinen Rake**. Die Bet darf den Reststack nicht übersteigen. Maximal 64 Kombinationen je Range.
+1. Fünf Boardkarten eintragen.
+2. Die Anzahl der noch an der Hand beteiligten Spieler wählen: 2–9.
+3. Sitze im Uhrzeigersinn ab dem ersten Sitz links vom Button eintragen, je eine Range und den Reststack **am River-Anfang**. Stack 0 bedeutet bereits all-in.
+4. Den Hauptpot **am River-Anfang vor Rake** angeben.
+5. Bet- und Raisegrößen, Rake und Chipeinheit einstellen.
+6. Bei Bedarf bestehende Sidepots und die bereits erfolgten River-Aktionen ergänzen.
+7. Strategie berechnen.
 
-Das Zeitbudget ist auf acht Sekunden begrenzt. Ein nicht erreichtes Qualitätsziel wird ausdrücklich angezeigt.
+Alle Beträge müssen dieselbe Einheit haben. Wählst du BB, sind auch Stack, Pot, Cap und Chipeinheit in BB. Bei 0,02/0,05 Dollar entspricht beispielsweise ein Cent einer Chipeinheit von 0,2 BB.
 
-### Aktionshäufigkeit
+Ranges werden als bereits auf den betrachteten Entscheidungspunkt bedingte Modellannahmen verwendet. Der Solver rekonstruiert diese Annahmen nicht aus der Historie.
 
-**60 % Bet** heißt: Die berechnete Strategie setzt diese konkrete Hand in 60 % dieser Modellentscheidungen. Das ist keine Gewinnwahrscheinlichkeit.
+### Einsatzgrößen
 
-Über die Auswahl über der Tabelle wechselst du zwischen den vier Entscheidungspunkten. Nicht erreichbare Situationen erhalten keinen Aktions-EV.
+Schreibe Prozentwerte mit Leerzeichen: **33,3 50 100**. Bis zu fünf Größen je Gruppe sind möglich.
+- Bets beziehen sich auf den aktuellen Pot.
+- Raises beziehen sich auf den Pot **nach einem gedachten Call**. Der Raise-Gesamtbetrag ist die bisherige Einsatzhöhe plus der gewählte Anteil dieses Pots.
+- All-in und die legalen Minimum-Größen können zusätzlich aktiviert werden.
+- Unterminimum-Einsätze sind nur als tatsächliches All-in erlaubt.
+- Kurze All-ins eröffnen die Erhöhung spielerbezogen erneut; mehrere kurze All-ins können sich dafür aufsummieren.
 
-### Erwartungswert und Qualität
+Beispiel: Pot 10, Gegner setzt 5. Vor deiner Aktion liegen 15 im Pot. Nach einem Call wären es 20. Ein Pot-Raise erhöht deshalb **auf insgesamt 25**.
 
-Der Aktions-EV ist der erwartete Ertrag relativ zum Aufgeben des bestehenden Pots. Frühere Beiträge sind versunken. Pot und EV behalten die von dir gewählte Einheit, etwa BB.
+Es gibt keine strategische Obergrenze für die Zahl der Raises. Der vollständige Baum des gewählten Größenrasters wird gebaut. Wird das Ressourcenbudget überschritten, gibt es eine Erklärung statt einer stillen Beschneidung. Das Größenraster bleibt eine Abstraktion; es enthält nicht automatisch jeden möglichen Centbetrag.
 
-Der Solver lernt mit Full-tree CFR. Anschließend berechnet er für beide Spieler eine optimale Gegenstrategie gegen das jeweils feste gegnerische Profil. **Ausnutzbarkeit** ist die mittlere dadurch mögliche EV-Verbesserung. Das Qualitätsziel ist ein Anteil des Pots und keine Wahrscheinlichkeit, dass die Empfehlung richtig ist.
+### Rake
 
-Diese Kennzahl gilt ausschließlich im angegebenen River-Modell.
+- Prozentwert mit höchstens vier Nachkommastellen.
+- Cap in derselben Einheit wie die Beträge. **Leer = unbegrenzt**, **0 = kein Abzug**.
+- Chipeinheit bestimmt die erlaubten Beträge und die Abzugsrundung.
+- Abrunden, kaufmännisch zur nächsten Einheit oder Aufrunden sind wählbar.
+- Der einmal pro Hand berechnete Rake wird entweder zuerst aus dem Hauptpot oder proportional aus den Pots entnommen.
+- Ungerufene Einsätze werden zuerst zurückgegeben und nicht geraked.
+- Der Cap wird nicht pro Sidepot neu angewandt.
+
+Die frei gewählten Beispielwerte sind kein verifiziertes Anbieterprofil. Trage den für Anbieter, Limit und maßgebliche Spielerzahl geltenden Cap ein. Alle Potwerte werden **vor Rake** benötigt; bereits abgezogenen Rake nicht nochmals als Teil des Brutto-Pots modellieren.
+
+Der Solver startet auf dem River, daher ist bereits ein Flop vorhanden. Zusätzliche Jackpot-, Promo- oder sonstige Gebühren sind nicht Bestandteil dieses Rake-Modells. Turniergebühren werden nicht als Cashgame-Rake angesetzt.
+
+### Sidepots und bisherige Aktionen
+
+Unter den erweiterten Einstellungen können zusätzliche bestehende Sidepots eingegeben werden:
+
+~~~json
+[{"betrag":12,"spieler":[2,3]}]
+~~~
+
+Das bedeutet: Ein zusätzlicher Pot von 12 gehört ausschließlich S2 und S3. Er darf nicht nochmals im Hauptpot enthalten sein. Spieler, die von einem bestehenden Pot ausgeschlossen sind, müssen am River-Anfang bereits all-in sein. Die Berechtigungsmengen müssen geschachtelt sein; der Hauptpot umfasst alle lebenden Startspieler.
+
+Neue Sidepots und ungerufene Rückgaben berechnet der Solver aus den River-Einsätzen selbst. Gefoldete Beiträge bleiben im Pot. Bei geteilten Pots gehen unteilbare Restchips in Sitzreihenfolge, beginnend links vom Button, an die ersten berechtigten Gewinner.
+
+Die River-Historie beginnt bei S1, überspringt bereits all-in befindliche Spieler und enthält eine Aktion je Zeile:
+- check
+- fold
+- call
+- bet 2.37
+- raise 9
+
+Bets und Raises geben jeweils den **Gesamtbetrag des aktuellen River-Einsatzes** an. Historische legale Beträge dürfen außerhalb des gewählten Zukunftsrasters liegen. Anfangspot und Stacks beziehen sich auf den Stand **vor** diesen Aktionen; Root-EVs beziehen sich auf den Entscheidungspunkt **danach**.
+
+### Aktionshäufigkeit und EV
+
+60 % Bet bedeutet: Die berechnete Strategie wählt diese Aktion für diese Hand mit Häufigkeit 60 %. Das ist keine Gewinnwahrscheinlichkeit.
+
+Es werden alle Aktionen des gewählten Informationspunkts nebeneinander mit Frequenzen und EV angezeigt. Unerreichbare oder noch untrainierte Hände sind gekennzeichnet.
+
+Aktions-EVs beziehen sich auf den gewählten späteren Entscheidungspunkt: Frühere Einsätze sind versunken, Fold hat EV 0. Root-EVs beziehen sich auf den Analyse-Einstieg und werden für jeden Spieler zusammen mit dem EV seiner besten einseitigen Antwort angezeigt.
+
+### Qualität und Rechenbudget
+
+Die private Kartenverteilung wird in der Oberfläche vollständig enumeriert. Maximal 1326 Kombinationen je Range, 4096 gültige private Kartenfälle und 12.000 öffentliche Baumknoten sind Obergrenzen. Das zusätzliche Arbeitsbudget kann diese Grenzen bei großen Kombinationen weiter einschränken. Solche Fälle werden abgelehnt und nicht automatisch gesampelt.
+
+Die Lernschleife verwendet Chance-Sampling-CFR. Jede Iteration zieht private Karten aus der angegebenen echten Modellverteilung; ihre Wahrscheinlichkeit wird nicht nochmals als Gewicht multipliziert. Die Durchschnittsstrategie berücksichtigt eigene Erreichung.
+
+Anschließend werden die einseitigen Best Responses **über alle gültigen privaten Fälle des Modells** berechnet. Für jeden Spieler werden die anderen Strategien festgehalten. Das Ziel ist die größte dadurch mögliche Verbesserung als Anteil des Einstiegspots.
+
+Für Multiway und variablen Rake gibt es keine pauschale CFR-Konvergenzgarantie. Deshalb wird die tatsächlich gemessene Verbesserung angezeigt. Ein erreichtes Ziel gilt nur für die angegebenen Ranges und Größen.
+
+Bis zu 500.000 Lerniterationen sind wählbar. Das Lernbudget beträgt standardmäßig acht Sekunden und kann in den erweiterten Einstellungen bis auf 15 Sekunden geändert werden. Aufbau und abschließende Qualitätsmessung kommen hinzu; die Oberfläche zeigt die gesamte gemessene Rechenzeit. Bei gleichen Seed- und Iterationsangaben sind Berechnungen reproduzierbar, solange kein maschinenabhängiges Zeitlimit die Schleife vorzeitig beendet.
+
+Die Anzeige priorisiert bis zu 128 Entscheidungen nahe dem Einstieg. Gerechnet und geprüft wird der gesamte Baum; das Training nutzt die angezeigte Auswahl.
+
+### Modelle sichern
+
+**Modell exportieren** speichert die gesamte River-Konfiguration als JSON. **Modell laden** stellt Spieler, Größen, Rake und Historie wieder her. Dieses Format ist unabhängig von Handdateien und Turnierprofil-Sicherungen.
+
 
 ## Training
 
@@ -92,7 +157,7 @@ Berechne eine River-Strategie oder klicke auf **Beispiel berechnen**. Das Traini
 Nach deiner Wahl zeigt es:
 - Die Häufigkeit deiner Aktion in der berechneten Strategie.
 - Den Aktions-EV.
-- Den Abstand zum höheren Aktions-EV dieser Durchschnittsstrategie.
+- Den Abstand zum besten Aktions-EV dieser Durchschnittsstrategie.
 
 Bei Mischstrategien können beide Aktionswerte nahe beieinanderliegen. Kleine Differenzen können auf die verbleibende Solver-Näherung zurückgehen. Die Statistik ist keine Gewinnprognose.
 
@@ -114,6 +179,6 @@ Behalte frühere HTML-Versionen und Sicherungen, wenn du einen alten Stand wiede
 
 ## Grenzen dieser Version
 
-Der Solver unterstützt das beschriebene Heads-up-River-Spiel. Preflop-/Flop-/Turn-Solving, Multiway-Solving, Rake, ICM-Terminalwerte und Bounty-Modelle sind weitere Entwicklungsaufgaben. Equity für frühere Setzrunden ist bereits verfügbar.
+Der Strategie-Solver startet auf dem River und unterstützt dort mehrere Spieler, Größen, Raises, All-ins, Sidepots und Rake innerhalb des gewählten endlichen Modells. Preflop-/Flop-/Turn-Solving, ICM-Terminalwerte und Bounty-Modelle sind weitere Aufgaben. Equity früherer Straßen ist separat verfügbar.
 
 Die Anwendung hat keine automatische Bild-Erkennung oder Verbindung zu laufenden Pokertischen.

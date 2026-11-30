@@ -1,58 +1,45 @@
 # Review und Verifikation
 
-Stand: 30.11.2026. Anwendungsversion aus VERSION. Geprüfter Quellstand: `5cdccbe1d432d54cc96621d3b881aa9575ba8719`. Kein Release-Tag veröffentlicht.
+Stand: 30.11.2026. Anwendungsversion aus VERSION. Erweiterung auf Branch `feature/multiway-rake`; kein Release-Tag veröffentlicht.
 
-## Ergebnis
+## Umfang und Status
 
-**Merge-Empfehlung: ja, für die dokumentierte begrenzte Offline-Abdeckung.** Die Fach- und Bedienprüfungen sind erfolgreich. Der unabhängige KI-Nachreview hat keine offenen fachlichen Befunde im geprüften mathematischen Diff.
+Der eigene River-Solver wurde auf 2–9 Spieler mit mehreren Bet-/Raisegrößen, All-ins, Sidepots und Rake erweitert. Die Oberfläche verwendet vollständige private Kartenfälle. Größe und Anzahl der Fälle unterliegen ausgewiesenen Ressourcenlimits. Frühere Setzrunden und ICM-Terminalwerte sind weiterhin nicht enthalten.
 
-Die Anwendung ist ein Offline-Labor für abgeschlossene Hände. Der eigene Solver berechnet ein Heads-up-River-Spiel mit einer festen Betgröße, ohne Raises und Rake. Equity und ICM sind separate Rechner; das Programm ist kein vollständiger NLHE-GTO-Solver.
+**Aktuell läuft die abschließende Prüfung.** Lokal bestehen 47 Fach- und Pakettests, Syntax- und Buildprüfung. Browser- und plattformübergreifende CI-Prüfung werden vor der Merge-Empfehlung ergänzt.
 
-## Tatsächlich ausgeführte Prüfungen
+## Fachliche Referenzen und unabhängiger Review
 
-[GitHub-Actions-Lauf des geprüften Quellstands](https://github.com/reinickenico-jpg/Poker-Tool/actions/runs/46363722347):
+- Setzlogik: reguläre Mindestbets, Minimum-Raises, kurze All-ins und spielerbezogene Wiedereröffnung, auch durch kumulierte kurze Raises.
+- Potlogik: Haupt- und Sidepots, gefoldete Beiträge, Rückgabe ungerufener Einsätze und Odd Chips.
+- Rake: exakte ganzzahlige Rundung, globales Cap pro Hand, Hauptpot zuerst oder proportionale Verteilung; keine Abzüge auf zurückgegebene Chips.
+- CFR: generisches Zweispieler-Referenzspiel gegen den bisherigen geprüften Ein-Bet-Kern; EV und Ausnutzbarkeit stimmen innerhalb 1e-6 überein.
+- Best Response: drei einzelne Gegenstrategien unabhängig durch vollständige Enumeration von jeweils 256 deterministischen Strategien in einem gewichteten Drei-Spieler-Spiel mit Blockern und Rake überprüft. Die Referenz berechnet Auszahlungen selbst.
+- Erhaltung der EV-Masse inklusive erwarteten Rakes; historisch bereits investierte Beträge gelten am Analyse-Einstieg als versunken.
+- Numerik: sehr kleine gemeinsame Range-Gewichte werden im Log-Raum normalisiert.
 
-- JavaScript-Syntaxprüfung erfolgreich.
-- **25 Fach- und Pakettests** unter Node 22 auf Windows und Linux: 25 bestanden, 0 fehlgeschlagen.
-- Vollständige Enumeration aller **2.598.960 Fünf-Karten-Hände** auf beiden Plattformen; Kategorien entsprechen den kombinatorischen Sollzahlen.
-- Sieben-Karten-Werte gegen die beste von 21 Fünfer-Auswahlen geprüft.
-- Best Response unabhängig gegen alle deterministischen Strategien eines kleinen gewichteten Spiels mit Blockern geprüft.
-- Reproduzierbarer HTML-Build aus VERSION und Quellen erfolgreich.
-- **14 Chromium-Bedienprüfungen** bestanden: Offline-Start, Abschlussbestätigung, Equity, Import, fehlerhafte Daten, HTML als Text, asynchrone Importreihenfolge, Solver, Training, Worker-Abbruch, ICM/Profile, Sicherung, Navigation, kleine Anzeige und Dunkelmodus.
-- Der Browserlauf hat keine Netzwerkanfragen und keine unbehandelten Browserfehler beobachtet.
-- Build-Pakete, Benchmarks, Browserprotokoll und Screenshots sind als CI-Artefakte verfügbar.
+Ein separater KI-Review-Agent hat Setzlogik, Auszahlung und Best-Response-Algorithmus unabhängig geprüft und eigene Referenzrechnungen ausgeführt. Sein Befund zu physisch unmöglichen, sich überkreuzenden Anfangspots wurde behoben: Berechtigungsmengen müssen geschachtelt sein und ein Hauptpot muss alle zu Beginn lebenden Spieler enthalten. Eine Regression deckt beide Fälle ab. Der abschließende Nachreview läuft.
 
-Ein separater Review-Agent hat alle **21 mathematischen Tests** zusätzlich mit dem tatsächlich abgerufenen Quellcode im V8-Laufzeitkontext ausgeführt. Dieser KI-Code-Review ist kein menschliches Gutachten und ersetzt keine eigene Bedienprüfung auf dem Nutzer-Laptop.
+## Datenintegrität und Betrieb
 
-## Befunde und Korrekturen
+- Mathematische Module ohne Oberfläche, Speicher und Netzwerkzugriffe.
+- Abbrechbarer Worker und Auftrags-/Importgenerationen verhindern veraltete Ergebnisse.
+- Der River-Import erhält die Modellparameter; in der Oberfläche nicht darstellbare Optionen werden vor Änderungen abgelehnt.
+- Exakte Kartenverteilung in der Oberfläche; kein stiller Wechsel auf eine Szenarienstichprobe.
+- Größen- und Speicherüberschreitungen liefern Fehler statt abgeschnittener Spielbäume.
+- HTML-Ausgaben verwenden Textknoten; private Hände, Screenshots und Zugangsdaten wurden nicht ins Repository aufgenommen.
+- VERSION bleibt einzige Versionsquelle. Der neue Funktionsumfang wird erst in einem Release-PR versioniert.
 
-| Befund | Stelle im geprüften Stand | Korrektur und Absicherung |
-|---|---|---|
-| Zusätzliche Kicker bei Vierlingen beeinflussten den Wert | src/kern.mjs, wertIntern | Nur höchsten Kicker verwenden; Regression für identische beste Fünferhand |
-| Globale Zehner-Normalisierung beschädigte Gewichte wie 0.10 und 10 | src/kern.mjs:48 / bereichLesen | Zehner nur vor Kartenfarben normalisieren; Tests mit 0.10, 10 und 1000000 |
-| Null beobachtete Varianz ließ ein Monte-Carlo-Intervall auf [1,1] kollabieren | src/kern.mjs:266 | Konservative Hoeffding-Schranke für Potanteile in [0,1]; seltener-Verlust-Regression |
-| ICM verlor bei subnormalen Stacks Preisgeldmasse | src/kern.mjs:298 | Stackverhältnis vor Multiplikation berechnen; MIN_VALUE-Regression |
-| Durch Blocker nur extrem schwach gewichtete gültige Paare unterliefen | src/kern.mjs:347 sowie exakte Equity | Gültige gemeinsame Gewichte im Log-Raum normalisieren; beide Wege gegen das Review-Beispiel geprüft |
-| Alter asynchroner Dateiimport konnte neue Eingaben überschreiben | src/app.js / hand-datei | Importgenerationen; Browserregression mit absichtlich verzögerter Datei |
-| Navigation über Markenlogo aktualisierte nur den URL-Hash | src/app.js / hashchange | Hash-Navigation aktualisiert sichtbaren Bereich; Browsercheck |
+## Leistungsprüfung und Grenzen
 
-Die drei ursprünglichen unabhängigen Befunde und der spätere Blocker-Randfall wurden im gezielten Nachreview als behoben bestätigt.
+Lokaler Entwicklungsrechner: Linux, Node 24.22.3, AMD EPYC 9V74. Das kleine synthetische Drei-Spieler-Beispiel mit 106 Spielbaumknoten, zwei Größen, Raises und Rake benötigte für 100.000 Iterationen einschließlich Prüfung rund 0,57 Sekunden; die größte einseitige Verbesserung betrug rund 0,228 % des Pots. Das Standardziel von 0,2 % wurde dabei nicht erreicht und wird entsprechend als offen angezeigt. Die gesamte Benchmark-Ausführung lag bei rund 59 MB maximalem RSS.
 
-## Betrieb und Datenintegrität
+Diese Werte sind keine Messung auf dem HP-Laptop. Das Lernzeitbudget begrenzt die Iterationsphase; Aufbau und Gegenstrategieprüfung kommen hinzu. Für Multiway und variablen Rake gibt es keine allgemeine CFR-Konvergenzgarantie. Die gemessene einseitige Verbesserung gilt nur innerhalb des vollständigen angegebenen Karten- und Größenmodells.
 
-- Fachlogik ohne Oberfläche, Speicher und Netzwerkzugriffe.
-- Berechnungen in einem abbrechbaren Worker; Ergebnisse gehören zu einem konkreten Auftrag.
-- Änderungen passender Eingaben und Abbruch verhindern die Übernahme veralteter Ergebnisse.
-- Importe werden vor Verarbeitung begrenzt und Ausgaben über textContent dargestellt.
-- Sicherungen werden vor Übernahme geprüft. Ein einzelner Storage-Schreibvorgang ersetzt Profile und Trainingsstand gemeinsam.
-- VERSION ist die einzige Versionsquelle; das verteilbare HTML wird reproduzierbar erzeugt.
-- Private Hände und Screenshots wurden nicht verwendet oder veröffentlicht.
+Die Kern-API enthält ein ausdrücklich als experimentell markiertes Szenariensampling. Diese endliche Stichprobe kann künstliche Korrelationen privater Karten erzeugen; die Oberfläche bietet sie daher nicht an und akzeptiert solche Modelle nicht beim Import.
 
-## Verbleibende Grenzen
+Eine manuelle Abnahme auf dem Nutzer-Laptop, Edge und Firefox sowie eine tatsächliche Release-Veröffentlichung sind offen. Jackpot-/Promo-Abzüge und Bounty-/Turnierstrategien sind nicht enthalten. Der separate ICM-Rechner unterstützt vollständige Felder mit 2–12 Spielern.
 
-- Keine manuelle Bedienprüfung auf dem konkreten HP-Laptop. CI-Laufzeiten sind keine Laptop-Benchmarks.
-- Chromium wurde automatisiert geprüft; eine separate manuelle Edge-/Firefox-Abnahme ist offen.
-- Der Release-Workflow wurde eingerichtet, aber ohne Release-Tag nicht als tatsächliche Veröffentlichung ausgeführt.
-- Frühere Setzrunden, Multiway, Rake, ICM und Bountys sind keine Bestandteile dieses River-Solvers.
-- Der separate ICM-Rechner unterstützt vollständige Felder mit 2–12 Spielern und keine Bountys.
-- Monte-Carlo kann bei extrem konfliktlastigen Ranges nach begrenzten Versuchen abbrechen und zeigt dann einen Fehler.
+## Bereits abgesicherter Grundstand
+
+Der vorangegangene Stand wurde im [GitHub-Actions-Lauf](https://github.com/reinickenico-jpg/Poker-Tool/actions/runs/46363722347) unter Windows und Linux mit 25 Fach-/Pakettests, vollständiger Enumeration aller 2.598.960 Fünf-Karten-Hände und 14 Chromium-Abläufen geprüft. Frühere Befunde zu Vierling-Kickern, Zehner-Normalisierung in Range-Gewichten, Hoeffding-Intervallen, ICM-Unterlauf und gültigen blockierten Handpaaren bleiben durch Regressionen abgesichert.

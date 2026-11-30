@@ -3,6 +3,9 @@
  * Karten: Rang 2..A, Farbe c/d/h/s, intern Rangindex * 4 + Farbe.
  */
 export const REGELN = Object.freeze({
+  multiwayKnotenMax: 12000, multiwayTiefeMax: 256, multiwayProduktMax: 50000,
+  multiwayFaelleMax: 4096, multiwayZellenMax: 6000000, multiwayInfosMax: 120000,
+  multiwayRangeMax: 1326, multiwayAnzeigeMax: 128, multiwayIterationenMax: 500000,
   spielerMax: 9, icmSpielerMax: 12, riverKombosMax: 64,
   equitySamplesMax: 50000, iterationenMax: 20000, laufzeitMaxMs: 15000,
   dateiMaxBytes: 200000, laufzeitStandardMs: 8000, equityAlpha: 0.05, modell: "river-eine-bet-v1"

@@ -1,12 +1,12 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 await mkdir(path.join(root, "test-results"), { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.POKER_CHROMIUM || undefined });
 const context = await browser.newContext({ offline: true, viewport: { width: 1440, height: 1100 } });
 const page = await context.newPage();
 const fehler = [], netzwerk = [], ergebnisse = [];
@@ -92,8 +92,8 @@ try {
     await page.locator("#solver-beispiel").click();
     await page.locator("#solver-form button[type=submit]").click(); await fertig();
     await page.locator("#knoten-auswahl").waitFor();
-    assert.match(await page.locator("#solver-ergebnis").textContent(), /Best-Response/);
-    assert.equal(await page.locator("#solver-ergebnis tbody tr").count(), 4);
+    assert.match(await page.locator("#solver-ergebnis").textContent(), /Gegenstrategie/);
+    assert.equal(await page.locator("#strategie-tabelle tbody tr").count(), 2);
     await page.locator("#knoten-auswahl").selectOption("3");
     assert.doesNotMatch(await page.locator("#solver-ergebnis").textContent(), /NaN|Infinity/);
     await page.screenshot({ path: path.join(root, "test-results/river-solver.png"), fullPage: true });
@@ -109,8 +109,8 @@ try {
   });
   await schritt("Abbruch verhindert verspätetes Solver-Ergebnis", async () => {
     await page.locator('[data-tab="solver"]').click();
-    await page.locator("#oop").fill("22,33,44,55,66,77,88,99,TT,JJ");
-    await page.locator("#ip").fill("22,33,44,55,66,77,88,99,TT,JJ");
+    await page.locator("#solver-beispiel").click();
+    await page.locator("#minimum-zusaetzlich").check();
     await page.locator("#iterationen").selectOption("20000");
     await page.locator("#toleranz").selectOption("0.0005");
     await page.locator("#solver-form button[type=submit]").click();
@@ -119,6 +119,60 @@ try {
     await page.waitForTimeout(200);
     assert.equal(await page.locator("#knoten-auswahl").count(), 0);
   });
+
+  await schritt("Mehrere Größen, Rake und Spieler-EVs sichtbar", async () => {
+    await page.locator("#solver-beispiel").click();
+    await page.locator("#solver-form button[type=submit]").click(); await fertig();
+    assert.equal(await page.locator("#root-ev tbody tr").count(), 3);
+    assert.ok(await page.locator("#strategie-tabelle th").count() > 5);
+    const rows = await page.locator("#root-ev tbody tr").allTextContents();
+    assert.equal(rows.length, 3);
+    const rakeText = await page.locator("#solver-ergebnis .stats > div").filter({ hasText: "Erwarteter Rake" }).locator("strong").textContent();
+    assert.ok(parseFloat(rakeText.replace(",", ".")) > 0);
+  });
+  await schritt("River-Modell exportieren und vollständig wieder laden", async () => {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#solver-export").click()]);
+    const modelText = await readFile(await download.path(), "utf8");
+    const model = JSON.parse(modelText);
+    assert.equal(model.modell.spieler.length, 3); assert.equal(model.modell.rake.prozent, 5);
+    await page.locator("#spielerzahl").selectOption("2");
+    await page.locator("#rake-prozent").fill("0");
+    await page.locator("#solver-datei").setInputFiles({ name: "river.json", mimeType: "application/json", buffer: Buffer.from(modelText) });
+    await page.waitForFunction(() => document.getElementById("spielerzahl").value === "3");
+    assert.equal(await page.locator("#rake-prozent").inputValue(), "5");
+    assert.equal(await page.locator("#oop").inputValue(), model.modell.spieler[0].range);
+    await page.locator("#solver-form button[type=submit]").click(); await fertig();
+    assert.equal(await page.locator("#root-ev tbody tr").count(), 3);
+  });
+  await schritt("Nicht übernehmbare Solver-Optionen verändern keine Eingaben", async () => {
+    const model = JSON.parse(await readFile(path.join(root, "beispiel/river-multiway.json"), "utf8"));
+    model.modell.spieler[0].stack = 999;
+    model.modell.chanceModus = "sampling";
+    await page.locator("#solver-datei").setInputFiles({ name: "anderes-modell.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(model)) });
+    await page.waitForFunction(() => document.getElementById("meldung").textContent.includes("nicht unverändert"));
+    assert.equal(await page.locator("#stack-0").inputValue(), "5");
+    assert.equal(await page.locator("#root-ev tbody tr").count(), 3);
+  });
+  await schritt("Historische beliebige Betgröße und fehlerhafte Historie", async () => {
+    await page.locator(".advanced summary").click();
+    await page.locator("#river-historie").fill("bet 2.37");
+    await page.locator("#solver-form button[type=submit]").click(); await fertig();
+    assert.match(await page.locator("#knoten-auswahl option").first().textContent(), /2.37/);
+    await page.locator("#river-historie").fill("call");
+    await page.locator("#solver-form button[type=submit]").click(); await fertig();
+    assert.match(await page.locator("#meldung").textContent(), /keinen Einsatz/);
+  });
+  await schritt("Neun bereits all-in befindliche Spieler werden abgerechnet", async () => {
+    await page.locator("#solver-beispiel").click();
+    await page.locator("#spielerzahl").selectOption("9");
+    for (let i = 0; i < 9; i++) await page.locator("#stack-" + i).fill("0");
+    await page.locator("#solver-form button[type=submit]").click(); await fertig();
+    assert.equal(await page.locator("#root-ev tbody tr").count(), 9);
+    assert.match(await page.locator("#solver-ergebnis").textContent(), /bereits abgeschlossen/);
+    assert.equal(await page.locator("#knoten-auswahl").count(), 0);
+    await page.locator("#solver-beispiel").click();
+  });
+
   await schritt("ICM und Turnierprofil speichern und laden", async () => {
     await page.locator('[data-tab="icm"]').click();
     await page.locator("#icm-form button[type=submit]").click(); await fertig();

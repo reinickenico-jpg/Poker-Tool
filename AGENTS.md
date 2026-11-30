@@ -3,7 +3,7 @@
 Lies CLAUDE.md und Prompt_Anweisung_Senior_Entwickler.md. Auftrag: lokale Offline-Analyse abgeschlossener Hände und Training mit eigenem mathematischen Solver.
 
 - Keine privaten Hände, Bilder oder Zugangsdaten ins Repository.
-- Fachlogik in src/kern.mjs, Oberfläche getrennt.
+- Fachlogik in src/kern.mjs und src/spiel.mjs, Oberfläche getrennt.
 - VERSION ist die einzige Versionsquelle.
 - Poker-Labor.html ist ein generiertes, für Nutzer direkt startbares Paket. Nach Quelländerungen neu bauen.
 - Nach funktionalen Änderungen Hilfe, README und Changelog im selben PR aktualisieren.
