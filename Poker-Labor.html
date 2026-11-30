@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Poker-Labor · Offline lernen</title>
+<style>
+:root{--bg:#f4f6f3;--panel:#fff;--text:#192b23;--muted:#56685e;--line:#d7e1d9;--accent:#126347;--accent-hover:#0a4f38;--soft:#e5f0e9;--orange:#815319;--danger:#a12929;--shadow:0 6px 24px #18362608;--radius:16px;--font:"Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--font)}button,input,textarea,select{font:inherit}button,a,input,select,textarea{outline-offset:4px}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent)}a{color:var(--accent)}[hidden]{display:none!important}.app{min-height:100vh;display:grid;grid-template-columns:228px minmax(0,1fr)}.sidebar{padding:30px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel)}.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px;text-decoration:none;color:var(--text);letter-spacing:-.4px}.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--accent);color:var(--panel);font-size:15px;letter-spacing:-1px}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:0}.side-label{font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--muted);margin:46px 12px 14px}.nav-item{display:flex;align-items:center;gap:13px;width:100%;border:0;border-radius:9px;padding:12px;margin:3px 0;background:transparent;color:var(--muted);text-align:left;font-size:14px;font-weight:600}.nav-item span{font-size:20px;width:22px;text-align:center}.nav-item:hover,.nav-item.active{background:var(--soft);color:var(--accent)}.side-bottom{margin-top:auto;padding:20px 10px 0;color:var(--muted);font-size:11px}.side-bottom small{font-size:10px}.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:5px}main{padding:0 40px;min-width:0;max-width:1600px;width:100%;margin:auto}.topbar{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:1.7px;font-weight:650}.pill,.tag{display:inline-block;border:1px solid var(--line);padding:5px 10px;border-radius:20px;color:var(--muted);font-size:10px;letter-spacing:.3px;background:var(--panel)}.pill{color:var(--accent);background:var(--soft);border:0}.page{padding:35px 0 10px}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}.eyebrow{font-size:10px;font-weight:750;letter-spacing:1.9px;color:var(--accent);margin:0 0 8px}h1{font-size:clamp(25px,2.6vw,37px);line-height:1.2;letter-spacing:-1.2px;font-weight:700;margin:0 0 12px}h2{font-size:17px;line-height:1.4;margin:0 0 20px;letter-spacing:-.3px}.lead{font-size:14px;color:var(--muted);max-width:660px;margin:0}.grid{display:grid;gap:24px}.grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.solver-grid{grid-template-columns:minmax(310px,.85fr) minmax(0,1.35fr)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);min-width:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.panel-heading h2{margin:0}.fields{display:grid;gap:14px}.fields.two{grid-template-columns:1fr 1fr}.fields.three{grid-template-columns:1fr 1fr 1fr}label{display:block;font-size:12px;font-weight:650;margin-bottom:18px}.hint{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:2px}input:not([type=checkbox]),textarea,select{display:block;width:100%;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-top:7px;padding:10px 11px;font-size:13px;min-height:42px}textarea{resize:vertical;line-height:1.7}.field-note{margin:-7px 0 20px;color:var(--muted);font-size:11px}code{font:11px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);padding:2px 4px;border-radius:4px}.check{display:flex;align-items:flex-start;gap:10px;color:var(--muted);font-size:11px;font-weight:400;margin:4px 0 20px}.check input{accent-color:var(--accent);margin-top:4px;min-width:15px}.primary,.secondary,.text-button,.answer{border-radius:8px;font-size:12px;font-weight:650;padding:11px 16px;border:1px solid transparent;white-space:nowrap}.primary{display:flex;justify-content:space-between;width:100%;color:var(--panel);background:var(--accent)}.primary:hover{background:var(--accent-hover)}.secondary{background:var(--panel);border-color:var(--line);color:var(--text)}.secondary:hover,.answer:hover{background:var(--soft)}.text-button{background:transparent;color:var(--accent);padding:8px}.form-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}.file-button{margin:0;cursor:pointer}.empty{min-height:350px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 14px}.empty h2{font-size:19px;margin:15px 0 8px}.empty p{font-size:13px;color:var(--muted);max-width:360px;margin:5px 0}.empty-symbol{display:grid;place-items:center;font-size:39px;background:var(--soft);color:var(--accent);border-radius:20px;width:76px;height:76px}.small{font-size:11px!important;color:var(--muted)}.notice{border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text);padding:13px 16px;font-size:11px;margin-bottom:22px}.result-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.result-title h2{margin:0}.cards{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.card{display:inline-grid;place-items:center;min-width:34px;height:45px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-weight:750;font-size:17px;letter-spacing:-1px}.card.red{color:var(--danger)}.big-number{font-size:58px;font-weight:700;letter-spacing:-3px;line-height:1.2;margin:23px 0 3px}.number-label{font-size:12px;color:var(--muted)}.equity-track{height:7px;display:flex;overflow:hidden;border-radius:8px;background:var(--line);margin:25px 0}.equity-track span{display:block;background:var(--accent);height:100%}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}.stat-label{font-size:10px;color:var(--muted);display:block;margin-bottom:4px}.stats strong{font-size:23px;line-height:1.3;letter-spacing:-.5px}.result-note{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;color:var(--muted);font-size:11px}.table-scroll{overflow:auto;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:11px;text-align:left}th{font-size:9px;letter-spacing:.4px;color:var(--muted);font-weight:650}td,th{border-bottom:1px solid var(--line);padding:11px 7px;white-space:nowrap}tbody tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.freq{display:flex;align-items:center;gap:8px}.freqbar{width:54px;background:var(--line);height:5px;border-radius:5px;overflow:hidden}.freqbar span{display:block;height:100%;background:var(--accent)}.answers{display:flex;gap:12px;margin:24px 0}.answer{flex:1;background:var(--bg);border-color:var(--line);color:var(--text);font-size:15px}.feedback{background:var(--soft);padding:16px;border-radius:10px;font-size:13px}.feedback p{margin:6px 0;font-size:12px}.quiz-hand{font-size:26px;letter-spacing:-.5px}.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.help-grid p{font-size:13px;color:var(--muted)}.help-grid h2{margin-bottom:13px}.coverage{margin-top:22px}.coverage td{white-space:normal}.work-status{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--soft);border-radius:8px;margin-top:18px;font-size:12px}.work-status button{margin-left:auto}.spinner{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:drehen .8s linear infinite}@keyframes drehen{to{transform:rotate(360deg)}}#meldung{margin-top:18px;padding:12px 16px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}#meldung.fehler{color:var(--danger);border-color:var(--danger)}footer{display:flex;justify-content:space-between;gap:14px;color:var(--muted);font-size:10px;padding:28px 0;margin-top:22px;border-top:1px solid var(--line)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1813;--panel:#15231c;--text:#e6eee8;--muted:#a5b7ab;--line:#334a3b;--accent:#8ce2b4;--accent-hover:#b0f0ca;--soft:#21392b;--orange:#e4bf86;--danger:#ffa6a6;--shadow:0 6px 24px #0002}.primary,.brand-mark{color:var(--bg)}}
+@media(max-width:1150px){main{padding:0 25px}.app{grid-template-columns:200px minmax(0,1fr)}.sidebar{padding:28px 14px}.panel{padding:22px}.grid{gap:18px}.solver-grid{grid-template-columns:1fr}.brand{font-size:16px}}
+@media(max-width:850px){.app{display:block}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 20px}.side-label,.side-bottom{display:none}.brand small{display:none}nav{display:flex;gap:5px;overflow:auto;margin-top:15px}.nav-item{width:auto;padding:7px 9px;white-space:nowrap;font-size:11px}.nav-item span{font-size:15px;width:15px}main{padding:0 20px}.topbar{height:60px}.page{padding-top:26px}.grid.two{grid-template-columns:1fr}.page-heading{align-items:flex-start}h1{letter-spacing:-.7px}.help-grid{grid-template-columns:1fr}.empty{min-height:230px}}
+@media(max-width:480px){.topbar>span:first-child{font-size:8px;letter-spacing:.7px}.page-heading{flex-direction:column;gap:15px}.fields.three{grid-template-columns:1fr}.panel{padding:19px}.stats strong{font-size:20px}footer span{display:none}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <a class="brand" href="#analyse" aria-label="Poker-Labor Start"><span class="brand-mark">PL</span><span>Poker-Labor<small>Dein lokales Strategiestudio</small></span></a>
+  <div class="side-label">DEIN LABOR</div>
+  <nav aria-label="Bereiche">
+    <button class="nav-item active" data-tab="analyse" aria-current="page"><span aria-hidden="true">♧</span> Handanalyse</button>
+    <button class="nav-item" data-tab="solver"><span aria-hidden="true">◇</span> River-Solver</button>
+    <button class="nav-item" data-tab="training"><span aria-hidden="true">◎</span> Training</button>
+    <button class="nav-item" data-tab="icm"><span aria-hidden="true">▥</span> Turnier &amp; ICM</button>
+    <button class="nav-item" data-tab="hilfe"><span aria-hidden="true">?</span> Hilfe</button>
+  </nav>
+  <div class="side-bottom"><span class="status-dot"></span> Lokal auf deinem Gerät<br><small>Version 0.1.0 · ohne Konto</small></div>
+</aside>
+<main>
+  <header class="topbar"><span>STUDIEREN. VERSTEHEN. TRAINIEREN.</span><span class="pill">Offline · Kostenlos</span></header>
+  <div id="meldung" role="status" aria-live="polite" hidden></div>
+  <div id="arbeit" class="work-status" role="status" aria-live="polite" hidden><span class="spinner"></span><span id="arbeit-text">Berechnung läuft …</span><button id="abbrechen" class="text-button">Abbrechen</button></div>
+
+  <section id="tab-analyse" class="page" aria-labelledby="titel-analyse">
+    <div class="page-heading"><div><p class="eyebrow">ABGESCHLOSSENE HÄNDE</p><h1 id="titel-analyse">Was steckte in deiner Hand?</h1><p class="lead">Untersuche Karten und Ranges. Sieh, wie viel vom Showdown-Pot deiner Hand rechnerisch gehört.</p></div><button id="analyse-beispiel" class="secondary">Beispiel laden</button></div>
+    <div class="grid two">
+      <form id="analyse-form" class="panel">
+        <div class="panel-heading"><h2>Deine Situation</h2><span class="tag">NL Hold’em</span></div>
+        <div class="fields two"><label>Eigene Karten<input id="hero" value="As Ah" placeholder="z. B. Kc Qd" autocomplete="off" spellcheck="false" required></label><label>Board am Entscheidungspunkt<input id="board" placeholder="leer, 3, 4 oder 5 Karten" autocomplete="off" spellcheck="false"></label></div>
+        <label>Gegnerische Ranges <span class="hint">Eine Range pro Zeile · maximal acht Gegner</span><textarea id="gegner" rows="3" spellcheck="false">KsKh</textarea></label>
+        <p class="field-note">Beispiele: <code>QQ+, AJs+, KQo</code> oder <code>AsKd:0.5</code>. <code>random</code> bedeutet alle möglichen Hände.</p>
+        <div class="fields two"><label>Pot vor damaligem Call<input id="analyse-pot" inputmode="decimal" value="10"></label><label>Damals zu zahlender Call<input id="analyse-call" inputmode="decimal" value="5"></label></div>
+        <div class="fields two"><label>Simulationen<select id="samples"><option value="1000">1.000 · schnell</option><option value="5000" selected>5.000 · Standard</option><option value="20000">20.000 · genauer</option><option value="50000">50.000 · ausführlich</option></select></label><label>Startwert für Wiederholbarkeit<input id="seed" inputmode="numeric" value="20261130"></label></div>
+        <label class="check"><input id="abgeschlossen" type="checkbox"><span>Die Hand ist abgeschlossen; ich analysiere sie nachträglich.</span></label>
+        <button type="submit" class="primary" data-job>Equity berechnen <span aria-hidden="true">→</span></button>
+        <div class="form-actions"><label class="file-button secondary">Hand importieren<input id="hand-datei" type="file" accept=".txt,.json" hidden></label><button id="hand-export" type="button" class="text-button">Eingaben exportieren</button></div>
+      </form>
+      <div class="panel result-panel" id="analyse-ergebnis" aria-live="polite"><div class="empty"><span class="empty-symbol" aria-hidden="true">♠</span><h2>Aus Karten werden Zahlen.</h2><p>Berechne deine Equity gegen selbst gewählte Ranges. Auf dem River werden kleine Ranges vollständig durchgerechnet.</p><p class="small">Equity ist dein erwarteter Potanteil. Sie ist keine Aktionshäufigkeit und allein keine Spielempfehlung.</p></div></div>
+    </div>
+  </section>
+
+  <section id="tab-solver" class="page" aria-labelledby="titel-solver" hidden>
+    <div class="page-heading"><div><p class="eyebrow">EIGENER MATHEMATISCHER SOLVER</p><h1 id="titel-solver">Eine River-Situation verstehen.</h1><p class="lead">Lass zwei Ranges gegeneinander lernen. Untersuche die gemischte Strategie und den Wert jeder Aktion.</p></div><button id="solver-beispiel" class="secondary">Beispiel laden</button></div>
+    <div class="notice"><strong>Modell dieser Version:</strong> zwei Spieler, eine feste Betgröße, Check/Bet und Fold/Call. Ohne Raises, Rake oder ICM. Alle Ergebnisse gelten ausschließlich für dieses Modell.</div>
+    <div class="grid solver-grid">
+      <form id="solver-form" class="panel">
+        <h2>Das Spielmodell</h2>
+        <label>Fünf Boardkarten<input id="river-board" value="Ah 7d 4c 2s 9h" required spellcheck="false"></label>
+        <label>Range OOP <span class="hint">Spieler handelt zuerst</span><textarea id="oop" rows="2" spellcheck="false">AsKd,AcQc,KsQd,8c6c</textarea></label>
+        <label>Range IP <span class="hint">Spieler handelt danach</span><textarea id="ip" rows="2" spellcheck="false">AdJc,KcQh,8d6d,9s9d</textarea></label>
+        <div class="fields three"><label>Pot<input id="river-pot" inputmode="decimal" value="10" required></label><label>Betgröße<input id="river-bet" inputmode="decimal" value="5" required></label><label>Reststack<input id="river-stack" inputmode="decimal" value="20" required></label></div>
+        <div class="fields two"><label>Iterationengrenze<select id="iterationen"><option>1000</option><option selected>5000</option><option>10000</option><option>20000</option></select></label><label>Qualitätsziel<select id="toleranz"><option value="0.005">0,5 % des Pots</option><option value="0.002" selected>0,2 % des Pots</option><option value="0.0005">0,05 % des Pots</option></select></label></div>
+        <p class="field-note">Alle Beträge in derselben Einheit, etwa BB. Maximal 64 Kombinationen je Range. Zeitbudget: 8 Sekunden.</p>
+        <button type="submit" class="primary" data-job>Strategie berechnen <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="panel result-panel" id="solver-ergebnis" aria-live="polite"><div class="empty"><span class="empty-symbol" aria-hidden="true">◇</span><h2>Deine Ranges. Deine Strategie.</h2><p>Der eigene CFR-Solver berechnet Aktionshäufigkeiten aus deinem Modell. Die Best-Response-Prüfung misst anschließend seine Ausnutzbarkeit.</p></div></div>
+    </div>
+  </section>
+
+  <section id="tab-training" class="page" aria-labelledby="titel-training" hidden>
+    <div class="page-heading"><div><p class="eyebrow">AUS DEM MODELL INS VERSTÄNDNIS</p><h1 id="titel-training">Deine Entscheidung. Dein Lernmoment.</h1><p class="lead">Trainiere eine selbst berechnete River-Strategie. Das Feedback zeigt Frequenzen und modellierten EV-Unterschied.</p></div><button id="training-start" class="secondary" data-job>Beispiel berechnen</button></div>
+    <div class="grid two">
+      <div class="panel" id="training-frage"><div class="empty"><span class="empty-symbol" aria-hidden="true">◎</span><h2>Berechne zuerst eine Strategie.</h2><p>Deine letzte River-Lösung wird zur Trainingsgrundlage. Oder starte direkt mit unserem synthetischen Beispiel.</p></div></div>
+      <div class="panel"><h2>Dein Trainingsstand</h2><div class="stats"><div><span class="stat-label">Entscheidungen</span><strong id="training-anzahl">0</strong></div><div><span class="stat-label">Ø Modell-EV-Abstand</span><strong id="training-verlust">—</strong></div></div><p class="small">Gleichmäßig ausgewählte, erreichbare Modellentscheidungen. Der Trainingsstand ist keine Gewinnprognose.</p><button id="training-reset" class="text-button">Trainingsstand zurücksetzen</button></div>
+    </div>
+  </section>
+
+  <section id="tab-icm" class="page" aria-labelledby="titel-icm" hidden>
+    <div class="page-heading"><div><p class="eyebrow">TURNIER-ANALYSE</p><h1 id="titel-icm">Was sind deine Chips wert?</h1><p class="lead">Übersetze Stacks und Auszahlungen in erwartetes Preisgeld. Speichere Turnierprofile lokal für später.</p></div><button id="icm-beispiel" class="secondary">Beispiel laden</button></div>
+    <div class="notice">Exaktes ICM für 2 bis 12 verbleibende Spieler mit vollständigen Stacks. Bountys und zukünftige Spielstärke werden hier nicht bewertet.</div>
+    <div class="grid two">
+      <form id="icm-form" class="panel">
+        <label>Gespeichertes Profil<select id="profile"><option value="">Neues Profil</option></select></label>
+        <label>Turniername<input id="turnier-name" value="Finaltisch – Beispiel" maxlength="80"></label>
+        <div class="fields two"><label>Stacks <span class="hint">Ein Spieler pro Zeile</span><textarea id="stacks" rows="5">50000
+30000
+20000</textarea></label><label>Auszahlungen <span class="hint">Platz 1, Platz 2, …</span><textarea id="preise" rows="5">50
+30
+20</textarea></label></div>
+        <p class="field-note">Alle verbleibenden Spieler angeben. Nicht aufgeführte letzte Plätze erhalten 0. Auszahlungen absteigend eingeben.</p>
+        <button type="submit" class="primary" data-job>Preisgeldanteile berechnen <span aria-hidden="true">→</span></button>
+        <div class="form-actions"><button type="button" id="profil-speichern" class="secondary" disabled>Profil speichern</button><button type="button" id="profil-loeschen" class="text-button">Profil löschen</button></div>
+      </form>
+      <div class="panel result-panel" id="icm-ergebnis" aria-live="polite"><div class="empty"><span class="empty-symbol" aria-hidden="true">▥</span><h2>Chips und Preisgeld sind verschieden.</h2><p>ICM berücksichtigt die Auszahlungssprünge. Ein doppelter Stack bedeutet nicht automatisch doppeltes erwartetes Preisgeld.</p></div></div>
+    </div>
+  </section>
+
+  <section id="tab-hilfe" class="page" aria-labelledby="titel-hilfe" hidden>
+    <div class="page-heading"><div><p class="eyebrow">SO FUNKTIONIERT DEIN LABOR</p><h1 id="titel-hilfe">Einfach anfangen. Grenzen verstehen.</h1><p class="lead">Alle Berechnungen laufen auf deinem Gerät. Es gibt keine Anmeldung, keine Datenübertragung und keine Laufzeitgebühren.</p></div></div>
+    <div class="help-grid">
+      <article class="panel"><h2>1. Handanalyse</h2><p>Trage eine abgeschlossene Hand ein. Für den betrachteten Zeitpunkt nimmst du nur die damals bekannten Boardkarten. Bei Preflop bleibt das Board leer.</p><p>Gegnerische Ranges sind deine Modellannahme. <code>random</code> umfasst alle möglichen Hände. Ein importierter Text zeigt zunächst das finale Board; kürze es für eine frühere Entscheidung.</p><p>Monte-Carlo zeigt ein konservatives 95-%-Intervall nach Hoeffding. Es berücksichtigt auch seltene, noch nicht beobachtete Ergebnisse und gilt für Potanteile bei Splits. Range-Annahmen bleiben eine eigene Unsicherheitsquelle.</p></article>
+      <article class="panel"><h2>2. River-Solver</h2><p>OOP handelt zuerst, IP danach. Nach einem Check kann IP checken oder setzen. Gegen eine Bet kann der andere Spieler folden oder callen. Eine Erhöhung ist im Modell nicht enthalten.</p><p>Die Ausnutzbarkeit ist der Mittelwert beider Best-Response-Verbesserungen. Kleiner ist besser. Sie bewertet dieses Spielmodell, nicht vollständiges No-Limit Hold’em.</p></article>
+      <article class="panel"><h2>3. Aktionshäufigkeit und EV</h2><p>Eine Bet-Häufigkeit von 60 % bedeutet: Die Strategie setzt diese Hand in 60 % der entsprechenden Situationen. Es bedeutet nicht 60 % Gewinnwahrscheinlichkeit.</p><p>Der Aktions-EV zeigt den erwarteten Ertrag gegenüber dem Aufgeben des bestehenden Pots. Frühere Einsätze sind bereits versunken. Beträge behalten die von dir gewählte Einheit.</p><p>Training bewertet den Abstand zum höheren Aktions-EV der berechneten Durchschnittsstrategie. Kleine Unterschiede können aus der verbleibenden Solver-Näherung stammen.</p></article>
+      <article class="panel"><h2>4. Turnier und ICM</h2><p>Gib die Stacks aller verbleibenden Spieler und die restlichen Auszahlungen ein. 12 Spieler sind die Obergrenze dieser Version. Es gibt keine automatische Schätzung anderer Tische.</p><p>ICM ist hier ein separater Rechner. River-Strategien enthalten weder ICM noch KO-, PKO- oder Mystery-Bounty-Bewertung.</p></article>
+      <article class="panel"><h2>Karten und Ranges eingeben</h2><p><code>As</code> = Pik-Ass, <code>Kd</code> = Karo-König, <code>Qh</code> = Herz-Dame, <code>Tc</code> = Kreuz-Zehn. Auch Farbsymbole funktionieren.</p><p><code>AA</code> = alle Ass-Paare, <code>AKs</code> = gleiche Farbe, <code>KQo</code> = unterschiedliche Farben. <code>QQ+</code>, <code>AJs+</code> und Gewichte wie <code>AsKd:0.5</code> werden unterstützt. Überlappende Range-Einträge werden abgelehnt.</p></article>
+      <article class="panel"><h2>Speichern und Importieren</h2><p>Turnierprofile und Trainingsstand liegen im Speicher dieses Browsers. Je nach Browser können lokale Dateien eingeschränkten Speicherzugriff haben. Die App meldet Speicherfehler.</p><p>Speichere vor einem Update oder Browserwechsel eine Sicherung deiner Profile und Trainingsstatistik. Das Laden einer Sicherung ersetzt diese gespeicherten Daten.</p><div class="form-actions"><button id="sicherung-export" class="secondary">Sicherung herunterladen</button><label class="file-button secondary">Sicherung laden<input id="sicherung-import" type="file" accept=".json" hidden></label></div><p>Exportiere Hände als JSON für eine dauerhafte Sicherung. Textimport unterstützt genau eine abgeschlossene PokerStars-ähnliche Hand mit eigenen Karten und SUMMARY-Abschnitt. Universelle Anbieterparser sind noch nicht enthalten.</p></article>
+    </div>
+    <div class="panel coverage"><h2>Abdeckung dieser Version</h2><table><thead><tr><th>Bereich</th><th>Verfügbar</th></tr></thead><tbody><tr><td>Eigener Solver</td><td>Begrenztes Heads-up-River-Spiel, eine Betgröße, ohne Raises/Rake</td></tr><tr><td>Equity</td><td>Preflop bis River, 2 bis 9 Spieler gegen eingegebene Ranges</td></tr><tr><td>ICM</td><td>Exakte Preisgeldanteile für 2 bis 12 Spieler</td></tr><tr><td>Training</td><td>Erreichbare Entscheidungen deiner letzten River-Lösung</td></tr><tr><td>Handanalyse</td><td>Manuelle Eingabe, JSON und abgeschlossener PokerStars-ähnlicher Text</td></tr><tr><td>Weitere Solver-Abdeckung</td><td>Preflop-/Flop-/Turn-Solver, Multiway-Solver, Rake und Bounty-Modelle offen</td></tr></tbody></table></div>
+  </section>
+  <footer>Dein Poker-Labor · 0.1.0 <span>Berechnete Modelle. Sichtbare Annahmen.</span></footer>
+</main>
+</div>
+<script id="app-config" type="application/json">{"version":"0.1.0","regeln":{"spielerMax":9,"icmSpielerMax":12,"riverKombosMax":64,"equitySamplesMax":50000,"iterationenMax":20000,"laufzeitMaxMs":15000,"dateiMaxBytes":200000,"laufzeitStandardMs":8000,"equityAlpha":0.05,"modell":"river-eine-bet-v1"}}</script>
+<script id="worker-source" type="text/plain">/**
+ * Poker-Labor: deterministische Fachlogik ohne Oberfläche oder Netzwerk.
+ * Karten: Rang 2..A, Farbe c/d/h/s, intern Rangindex * 4 + Farbe.
+ */
+const REGELN = Object.freeze({
+  spielerMax: 9, icmSpielerMax: 12, riverKombosMax: 64,
+  equitySamplesMax: 50000, iterationenMax: 20000, laufzeitMaxMs: 15000,
+  dateiMaxBytes: 200000, laufzeitStandardMs: 8000, equityAlpha: 0.05, modell: "river-eine-bet-v1"
+});
+
+const RAENGE = "23456789TJQKA";
+const FARBEN = "cdhs";
+const SUM = (werte) => werte.reduce((a, b) => a + b, 0);
+
+function fordern(bedingung, meldung) {
+  if (!bedingung) throw new Error(meldung);
+}
+
+function zahl(wert, name, min = 0, max = Number.MAX_SAFE_INTEGER) {
+  fordern(typeof wert === "number" && Number.isFinite(wert) && wert >= min && wert <= max,
+    name + " liegt außerhalb des erlaubten Bereichs.");
+  return wert;
+}
+
+function karteText(karte) {
+  fordern(Number.isInteger(karte) && karte >= 0 && karte < 52, "Ungültige Karte.");
+  return RAENGE[Math.floor(karte / 4)] + FARBEN[karte % 4];
+}
+
+function kartenLesen(text) {
+  fordern(typeof text === "string" && text.length <= 10000, "Kartentext ist ungültig.");
+  const norm = text.replaceAll("♣", "c").replaceAll("♦", "d")
+    .replaceAll("♥", "h").replaceAll("♠", "s").replace(/10(?=[cdhs])/gi, "T");
+  const karten = [];
+  const rest = norm.replace(/([2-9TJQKA])([cdhs])/gi, (_, rang, farbe) => {
+    karten.push(RAENGE.indexOf(rang.toUpperCase()) * 4 + FARBEN.indexOf(farbe.toLowerCase()));
+    return "";
+  });
+  fordern(/^[\s,;]*$/.test(rest), "Karten als As, Kd, Tc oder mit Farbsymbolen eingeben.");
+  fordern(new Set(karten).size === karten.length, "Eine Karte wurde mehrfach angegeben.");
+  return karten;
+}
+
+function eindeutig(karten) {
+  fordern(new Set(karten).size === karten.length, "Karten überschneiden sich.");
+}
+
+function bereichLesen(text, toteKarten = []) {
+  fordern(typeof text === "string" && text.length <= 20000, "Range ist ungültig.");
+  const tot = new Set(toteKarten);
+  const kombos = new Map();
+  function hinzufuegen(a, b, gewicht) {
+    if (a === b || tot.has(a) || tot.has(b)) return;
+    const karten = [Math.min(a, b), Math.max(a, b)];
+    const key = karten.join("-");
+    fordern(!kombos.has(key), "Range enthält überlappende Einträge: " + karten.map(karteText).join(""));
+    kombos.set(key, { karten, gewicht });
+  }
+  function klasse(r1, r2, modus, gewicht) {
+    for (let f1 = 0; f1 < 4; f1++) for (let f2 = 0; f2 < 4; f2++) {
+      if (r1 === r2 && f1 >= f2) continue;
+      if (modus === "s" && f1 !== f2) continue;
+      if (modus === "o" && f1 === f2) continue;
+      hinzufuegen(r1 * 4 + f1, r2 * 4 + f2, gewicht);
+    }
+  }
+  const norm = text.replaceAll("♣", "c").replaceAll("♦", "d").replaceAll("♥", "h").replaceAll("♠", "s").replace(/10(?=[cdhs])/gi, "T")
+    .replace(/([2-9TJQKA][cdhs])\s+([2-9TJQKA][cdhs])(?=\s|,|;|:|$)/gi, "$1$2");
+  const tokens = norm.trim().split(/[\s,;]+/).filter(Boolean);
+  fordern(tokens.length > 0, "Bitte eine Range angeben.");
+  for (const token of tokens) {
+    const teile = token.split(":");
+    fordern(teile.length <= 2, "Range-Gewicht ist ungültig.");
+    const gewicht = teile.length === 2 ? Number(teile[1]) : 1;
+    zahl(gewicht, "Range-Gewicht", Number.MIN_VALUE, 1000000);
+    const hand = teile[0];
+    if (/^random$/i.test(hand)) {
+      for (let a = 0; a < 52; a++) for (let b = a + 1; b < 52; b++) hinzufuegen(a, b, gewicht);
+      continue;
+    }
+    if (/^(?:[2-9TJQKA][cdhs]){2}$/i.test(hand)) {
+      const k = kartenLesen(hand);
+      hinzufuegen(k[0], k[1], gewicht);
+      continue;
+    }
+    const m = /^([2-9TJQKA])([2-9TJQKA])([so]?)(\+?)$/i.exec(hand);
+    fordern(m, "Unbekannte Range: " + token + ". Beispiele: QQ+, AJs+, KQo, AsKd.");
+    const a = RAENGE.indexOf(m[1].toUpperCase());
+    const b = RAENGE.indexOf(m[2].toUpperCase());
+    const modus = m[3].toLowerCase();
+    fordern(a >= b, "Bei Handklassen zuerst den höheren Rang schreiben.");
+    fordern(a !== b || !modus, "Paare erhalten kein s/o.");
+    if (m[4] && a === b) {
+      for (let rang = a; rang < 13; rang++) klasse(rang, rang, "", gewicht);
+    } else if (m[4]) {
+      for (let rang = b; rang < a; rang++) klasse(a, rang, modus, gewicht);
+    } else klasse(a, b, modus, gewicht);
+  }
+  fordern(kombos.size > 0, "Nach Kartenentfernung bleibt keine Kombination übrig.");
+  return [...kombos.values()];
+}
+
+function straight(mask) {
+  if (mask & (1 << 14)) mask |= 1 << 1;
+  for (let hoch = 14; hoch >= 5; hoch--) if (((mask >> (hoch - 4)) & 31) === 31) return hoch;
+  return 0;
+}
+
+function punkte(kategorie, raenge) {
+  let wert = kategorie;
+  for (let i = 0; i < 5; i++) wert = wert * 15 + (raenge[i] || 0);
+  return wert;
+}
+
+function wertIntern(karten) {
+  const anzahl = new Uint8Array(15);
+  const farben = [[], [], [], []];
+  let maske = 0;
+  for (const karte of karten) {
+    const rang = Math.floor(karte / 4) + 2;
+    anzahl[rang]++;
+    farben[karte % 4].push(rang);
+    maske |= 1 << rang;
+  }
+  const raenge = [];
+  const paare = [];
+  const drillinge = [];
+  let vierling = 0;
+  for (let r = 14; r >= 2; r--) {
+    if (anzahl[r]) raenge.push(r);
+    if (anzahl[r] >= 2) paare.push(r);
+    if (anzahl[r] >= 3) drillinge.push(r);
+    if (anzahl[r] === 4) vierling = r;
+  }
+  const flush = farben.find((f) => f.length >= 5);
+  if (flush) {
+    let fmaske = 0;
+    for (const r of flush) fmaske |= 1 << r;
+    const sf = straight(fmaske);
+    if (sf) return punkte(8, [sf]);
+  }
+  if (vierling) return punkte(7, [vierling, ...raenge.filter((r) => r !== vierling).slice(0, 1)]);
+  if (drillinge.length) {
+    const paar = paare.find((r) => r !== drillinge[0]);
+    if (paar) return punkte(6, [drillinge[0], paar]);
+  }
+  if (flush) return punkte(5, flush.sort((a, b) => b - a).slice(0, 5));
+  const strasse = straight(maske);
+  if (strasse) return punkte(4, [strasse]);
+  if (drillinge.length) return punkte(3, [drillinge[0], ...raenge.filter((r) => r !== drillinge[0]).slice(0, 2)]);
+  if (paare.length >= 2) return punkte(2, [...paare.slice(0, 2), raenge.find((r) => !paare.slice(0, 2).includes(r))]);
+  if (paare.length) return punkte(1, [paare[0], ...raenge.filter((r) => r !== paare[0]).slice(0, 3)]);
+  return punkte(0, raenge.slice(0, 5));
+}
+
+function handwert(karten) {
+  fordern(Array.isArray(karten) && karten.length >= 5 && karten.length <= 7, "Handbewertung benötigt 5 bis 7 Karten.");
+  fordern(karten.every((k) => Number.isInteger(k) && k >= 0 && k < 52), "Ungültige Karte.");
+  eindeutig(karten);
+  return wertIntern(karten);
+}
+
+function zufall(seed = 123456789) {
+  zahl(seed, "Seed", 0, 4294967295);
+  fordern(Number.isInteger(seed), "Seed muss ganzzahlig sein.");
+  let zustand = seed >>> 0;
+  return () => {
+    zustand = (zustand + 0x6d2b79f5) | 0;
+    let t = Math.imul(zustand ^ (zustand >>> 15), 1 | zustand);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gewichteSkalieren(range) {
+  const maximum = Math.max(...range.map((kombo) => kombo.gewicht));
+  return range.map((kombo) => ({ ...kombo, gewicht: kombo.gewicht / maximum }));
+}
+
+function getrennt(a, b) {
+  return !a.some((k) => b.includes(k));
+}
+
+function equityBerechnen(eingabe) {
+  const hero = kartenLesen(eingabe.hero);
+  const board = kartenLesen(eingabe.board || "");
+  fordern(hero.length === 2, "Hero benötigt genau zwei Karten.");
+  fordern([0, 3, 4, 5].includes(board.length), "Board benötigt 0, 3, 4 oder 5 Karten.");
+  eindeutig([...hero, ...board]);
+  fordern(Array.isArray(eingabe.gegner) && eingabe.gegner.length >= 1
+    && eingabe.gegner.length < REGELN.spielerMax, "Ein bis acht gegnerische Ranges angeben.");
+  const ranges = eingabe.gegner.map((r) => bereichLesen(r, [...hero, ...board]));
+  const produkt = ranges.reduce((n, r) => n * r.length, 1);
+  let n = 0, gesamt = 0, anteilSum = 0, siege = 0, splits = 0;
+  function auswerten(haende, vollBoard, gewicht) {
+    const werte = [hero, ...haende].map((h) => wertIntern([...h, ...vollBoard]));
+    const best = Math.max(...werte);
+    const gleich = werte.filter((w) => w === best).length;
+    const anteil = werte[0] === best ? 1 / gleich : 0;
+    n++;
+    gesamt += gewicht;
+    anteilSum += gewicht * anteil;
+    if (anteil === 1) siege += gewicht;
+    if (anteil > 0 && anteil < 1) splits += gewicht;
+  }
+  const exakt = board.length === 5 && produkt <= 100000;
+  if (exakt) {
+    // Zwei Durchläufe: erst das größte GÜLTIGE gemeinsame Log-Gewicht
+    // finden, dann relativ dazu exponentieren. Große, aber durch Blocker
+    // unmögliche Kombinationen dürfen die Skala nicht bestimmen.
+    let maxLog = -Infinity;
+    function kombinationen(tiefe, benutzt, haende, logGewicht, auswertung) {
+      if (tiefe === ranges.length) {
+        if (auswertung) auswerten(haende, board, Math.exp(logGewicht - maxLog));
+        else maxLog = Math.max(maxLog, logGewicht);
+        return;
+      }
+      for (const kombo of ranges[tiefe]) {
+        if (!getrennt(kombo.karten, benutzt)) continue;
+        kombinationen(tiefe + 1, [...benutzt, ...kombo.karten], [...haende, kombo.karten],
+          logGewicht + Math.log(kombo.gewicht), auswertung);
+      }
+    }
+    kombinationen(0, [...hero, ...board], [], 0, false);
+    fordern(Number.isFinite(maxLog), "Die gegnerischen Ranges sind gemeinsam nicht möglich.");
+    kombinationen(0, [...hero, ...board], [], 0, true);
+  } else {
+    const ziel = zahl(eingabe.samples ?? 5000, "Samples", 100, REGELN.equitySamplesMax);
+    fordern(Number.isInteger(ziel), "Samples müssen ganzzahlig sein.");
+    const rng = zufall(eingabe.seed ?? 20261130);
+    const samplingRanges = ranges.map(gewichteSkalieren);
+    const summen = samplingRanges.map((r) => SUM(r.map((h) => h.gewicht)));
+    const kumuliert = samplingRanges.map((r) => { let s = 0; return r.map((h) => (s += h.gewicht)); });
+    let versuche = 0;
+    while (n < ziel && versuche++ < ziel * 100) {
+      // Gesamte unabhängige Ziehung verwerfen: erhält die korrekte gemeinsame
+      // Produktverteilung, bedingt auf widerspruchsfreie Karten.
+      const benutzt = [...hero, ...board];
+      const haende = [];
+      let gueltig = true;
+      for (let p = 0; p < ranges.length; p++) {
+        const r = rng() * summen[p];
+        let index = kumuliert[p].findIndex((s) => s > r);
+        if (index < 0) index = ranges[p].length - 1;
+        const hand = ranges[p][index].karten;
+        if (!getrennt(hand, benutzt)) { gueltig = false; break; }
+        benutzt.push(...hand);
+        haende.push(hand);
+      }
+      if (!gueltig) continue;
+      const rest = Array.from({ length: 52 }, (_, i) => i).filter((k) => !benutzt.includes(k));
+      const voll = [...board];
+      for (let j = 0; voll.length < 5; j++) {
+        const index = j + Math.floor(rng() * (rest.length - j));
+        [rest[j], rest[index]] = [rest[index], rest[j]];
+        voll.push(rest[j]);
+      }
+      auswerten(haende, voll, 1);
+    }
+    fordern(n === ziel, "Zu viele Kartenkonflikte. Ranges vereinfachen oder genauer angeben.");
+  }
+  fordern(gesamt > 0, "Die gegnerischen Ranges sind gemeinsam nicht möglich.");
+  const equity = anteilSum / gesamt;
+  // Hoeffding für unabhängige Potanteile in [0,1]; bleibt auch bei null
+  // beobachteter Varianz und bei Multiway-Splits konservativ.
+  const radius = exakt ? 0 : Math.sqrt(Math.log(2 / REGELN.equityAlpha) / (2 * n));
+  return {
+    methode: exakt ? "Exakte River-Enumeration" : "Monte-Carlo",
+    equity, sieg: siege / gesamt, split: splits / gesamt,
+    verlust: 1 - (siege + splits) / gesamt, samples: n,
+    intervallMethode: exakt ? null : "Hoeffding (konservativ)",
+    intervall95: exakt ? null : [Math.max(0, equity - radius), Math.min(1, equity + radius)],
+    seed: exakt ? null : (eingabe.seed ?? 20261130), spieler: ranges.length + 1
+  };
+}
+
+function icmBerechnen(stacks, auszahlungen) {
+  fordern(Array.isArray(stacks) && stacks.length >= 2 && stacks.length <= REGELN.icmSpielerMax,
+    "ICM unterstützt 2 bis 12 verbleibende Spieler.");
+  stacks.forEach((s) => zahl(s, "Stack", Number.MIN_VALUE, 1e12));
+  fordern(Array.isArray(auszahlungen) && auszahlungen.length >= 1 && auszahlungen.length <= stacks.length,
+    "Auszahlungen für höchstens die Anzahl verbleibender Spieler angeben.");
+  auszahlungen.forEach((p, i) => {
+    zahl(p, "Auszahlung", 0, 1e12);
+    if (i) fordern(p <= auszahlungen[i - 1], "Auszahlungen absteigend nach Platz eingeben.");
+  });
+  fordern(SUM(auszahlungen) > 0, "Mindestens eine Auszahlung muss positiv sein.");
+  const n = stacks.length, gesamt = SUM(stacks);
+  const wahrscheinlichkeit = new Float64Array(1 << n);
+  const anteile = new Float64Array(n);
+  wahrscheinlichkeit[0] = 1;
+  for (let maske = 0; maske < (1 << n) - 1; maske++) {
+    let platz = 0;
+    for (let i = 0; i < n; i++) if (maske & (1 << i)) platz++;
+    if (platz >= auszahlungen.length || !wahrscheinlichkeit[maske]) continue;
+    const rest = SUM(stacks.filter((_, i) => !(maske & (1 << i))));
+    for (let i = 0; i < n; i++) if (!(maske & (1 << i))) {
+      const p = wahrscheinlichkeit[maske] * (stacks[i] / rest);
+      anteile[i] += p * auszahlungen[platz];
+      wahrscheinlichkeit[maske | (1 << i)] += p;
+    }
+  }
+  return {
+    methode: "Exaktes Malmuth-Harville-ICM", preispool: SUM(auszahlungen),
+    spieler: Array.from(anteile, (wert, i) => ({
+      stack: stacks[i], chipAnteil: stacks[i] / gesamt,
+      preisgeldEV: wert, preisgeldAnteil: wert / SUM(auszahlungen)
+    }))
+  };
+}
+
+function strategie(regret, offset) {
+  const a = Math.max(0, regret[offset]), b = Math.max(0, regret[offset + 1]);
+  return a + b > 0 ? b / (a + b) : 0.5;
+}
+
+function mittel(summe, offset) {
+  const gesamt = summe[offset] + summe[offset + 1];
+  return gesamt > 0 ? summe[offset + 1] / gesamt : 0.5;
+}
+
+/**
+ * Eigenes Full-tree CFR. Vier Informationsmengen je privater Hand:
+ * a: OOP am Anfang, b: IP nach Check, c: IP gegen Bet, d: OOP nach Check/Bet.
+ * Aktion 1 ist jeweils Bet bzw. Call. Eine fixe Betgröße; keine Raises/Rake.
+ */
+function riverLoesen(eingabe) {
+  const start = Date.now();
+  const board = kartenLesen(eingabe.board);
+  fordern(board.length === 5, "River-Solver benötigt genau fünf Boardkarten.");
+  const oop = bereichLesen(eingabe.oop, board);
+  const ip = bereichLesen(eingabe.ip, board);
+  fordern(oop.length <= REGELN.riverKombosMax && ip.length <= REGELN.riverKombosMax,
+    "Für den River-Solver sind höchstens 64 Kombinationen je Range erlaubt.");
+  const pot = zahl(eingabe.pot, "Pot", 0.01, 1e9);
+  const bet = zahl(eingabe.bet, "Bet", 0.01, 1e9);
+  const stack = zahl(eingabe.stack ?? bet, "Effektiver Reststack", 0.01, 1e9);
+  fordern(bet <= stack, "Die Bet übersteigt den effektiven Reststack.");
+  const zielIter = zahl(eingabe.iterationen ?? 4000, "Iterationen", 100, REGELN.iterationenMax);
+  fordern(Number.isInteger(zielIter), "Iterationen müssen ganzzahlig sein.");
+  const zeitlimit = zahl(eingabe.zeitlimitMs ?? REGELN.laufzeitStandardMs, "Zeitlimit", 100, REGELN.laufzeitMaxMs);
+  const toleranz = zahl(eingabe.toleranz ?? 0.002, "Toleranz als Potanteil", 0, 0.1);
+  const h = pot / 2, t = h + bet;
+  const werte0 = oop.map((c) => wertIntern([...c.karten, ...board]));
+  const werte1 = ip.map((c) => wertIntern([...c.karten, ...board]));
+  const paare = [];
+  let maxLog = -Infinity, normal = 0;
+  for (let i = 0; i < oop.length; i++) for (let j = 0; j < ip.length; j++) {
+    if (!getrennt(oop[i].karten, ip[j].karten)) continue;
+    const logGewicht = Math.log(oop[i].gewicht) + Math.log(ip[j].gewicht);
+    maxLog = Math.max(maxLog, logGewicht);
+    paare.push({ i, j, logGewicht, w: 0, s: Math.sign(werte0[i] - werte1[j]) });
+  }
+  fordern(paare.length > 0, "Die beiden Ranges haben keine gemeinsam möglichen Kombinationen.");
+  for (const p of paare) { p.w = Math.exp(p.logGewicht - maxLog); normal += p.w; }
+  for (const p of paare) p.w /= normal;
+  const counts = [oop.length, ip.length, ip.length, oop.length];
+  const regrets = counts.map((n) => new Float64Array(n * 2));
+  const summen = counts.map((n) => new Float64Array(n * 2));
+  const aktuell = counts.map((n) => new Float64Array(n));
+  const durchschnitt = () => counts.map((n, k) => Array.from({ length: n }, (_, i) => mittel(summen[k], i * 2)));
+
+  function bewerten(profil) {
+    const [a, b, c, d] = profil;
+    const br0 = Array.from({ length: oop.length }, () => [0, 0, 0, 0]);
+    const br1 = Array.from({ length: ip.length }, () => [0, 0, 0, 0]);
+    let wert = 0;
+    for (const { i, j, w, s } of paare) {
+      const vsbet = (1 - c[j]) * h + c[j] * s * t;
+      const nachBet = (1 - d[i]) * -h + d[i] * s * t;
+      const check = (1 - b[j]) * s * h + b[j] * nachBet;
+      wert += w * ((1 - a[i]) * check + a[i] * vsbet);
+      br0[i][0] += w * (1 - b[j]) * s * h;
+      br0[i][1] += w * b[j] * -h;
+      br0[i][2] += w * b[j] * s * t;
+      br0[i][3] += w * vsbet;
+      br1[j][0] += w * (1 - a[i]) * -s * h;
+      br1[j][1] += w * (1 - a[i]) * -nachBet;
+      br1[j][2] += w * a[i] * -h;
+      br1[j][3] += w * a[i] * -s * t;
+    }
+    // Entscheidungen erst NACH Summation über unbekannte gegnerische Hände.
+    const beste0 = SUM(br0.map((v) => Math.max(v[0] + Math.max(v[1], v[2]), v[3])));
+    const beste1 = SUM(br1.map((v) => Math.max(v[0], v[1]) + Math.max(v[2], v[3])));
+    return { wert, beste0, beste1, exploitability: Math.max(0, (beste0 + beste1) / 2) };
+  }
+
+  let iterationen = 0;
+  for (let it = 0; it < zielIter; it++) {
+    for (let k = 0; k < counts.length; k++) for (let n = 0; n < counts[k]; n++)
+      aktuell[k][n] = strategie(regrets[k], n * 2);
+    const [a, b, c, d] = aktuell;
+    for (const { i, j, w, s } of paare) {
+      const vsbet = (1 - c[j]) * h + c[j] * s * t;
+      const nachBet = (1 - d[i]) * -h + d[i] * s * t;
+      const check = (1 - b[j]) * s * h + b[j] * nachBet;
+      const wert = (1 - a[i]) * check + a[i] * vsbet;
+      regrets[0][2 * i] += w * (check - wert);
+      regrets[0][2 * i + 1] += w * (vsbet - wert);
+      regrets[1][2 * j] += w * (1 - a[i]) * (check - s * h);
+      regrets[1][2 * j + 1] += w * (1 - a[i]) * (check - nachBet);
+      regrets[2][2 * j] += w * a[i] * (vsbet - h);
+      regrets[2][2 * j + 1] += w * a[i] * (vsbet - s * t);
+      regrets[3][2 * i] += w * b[j] * (-h - nachBet);
+      regrets[3][2 * i + 1] += w * b[j] * (s * t - nachBet);
+    }
+    for (let k = 0; k < counts.length; k++) for (let n = 0; n < counts[k]; n++) {
+      const reach = k === 3 ? 1 - a[n] : 1;
+      summen[k][2 * n] += reach * (1 - aktuell[k][n]);
+      summen[k][2 * n + 1] += reach * aktuell[k][n];
+    }
+    iterationen++;
+    if (iterationen % 100 === 0) {
+      if (bewerten(durchschnitt()).exploitability <= toleranz * pot) break;
+      if (Date.now() - start >= zeitlimit) break;
+    }
+  }
+  const profil = durchschnitt(), qualitaet = bewerten(profil);
+  const [a, b, c, d] = profil;
+  const evs = counts.map((n) => Array.from({ length: n }, () => [0, 0, 0]));
+  for (const { i, j, w, s } of paare) {
+    const vsbet = (1 - c[j]) * h + c[j] * s * t;
+    const nachBet = (1 - d[i]) * -h + d[i] * s * t;
+    const check = (1 - b[j]) * s * h + b[j] * nachBet;
+    const werte = [[check, vsbet, w], [-s * h, -nachBet, w * (1 - a[i])],
+      [-h, -s * t, w * a[i]], [-h, s * t, w * b[j]]];
+    for (let k = 0; k < 4; k++) {
+      const index = k === 0 || k === 3 ? i : j;
+      evs[k][index][0] += werte[k][0] * werte[k][2];
+      evs[k][index][1] += werte[k][1] * werte[k][2];
+      evs[k][index][2] += werte[k][2];
+    }
+  }
+  const namen = ["OOP: Anfang", "IP: nach Check", "IP: gegen Bet", "OOP: nach Check / Bet"];
+  const aktionen = [["Check", "Bet"], ["Check", "Bet"], ["Fold", "Call"], ["Fold", "Call"]];
+  const knoten = counts.map((n, k) => ({
+    name: namen[k], aktionen: aktionen[k],
+    haende: Array.from({ length: n }, (_, i) => {
+      const kombo = (k === 0 || k === 3 ? oop : ip)[i];
+      const ev = evs[k][i], erreichbar = ev[2] > 1e-14;
+      return {
+        hand: kombo.karten.map(karteText).join(""), gewicht: kombo.gewicht,
+        haeufigkeiten: [1 - profil[k][i], profil[k][i]], erreichbar,
+        ev: erreichbar ? [ev[0] / ev[2] + h, ev[1] / ev[2] + h] : [null, null]
+      };
+    })
+  }));
+  return {
+    modell: REGELN.modell, methode: "Eigenes Full-tree CFR", pot, bet, stack, iterationen,
+    laufzeitMs: Date.now() - start, kombinationsPaare: paare.length,
+    exploitability: qualitaet.exploitability,
+    exploitabilityPot: qualitaet.exploitability / pot,
+    zielErreicht: qualitaet.exploitability <= toleranz * pot,
+    oopEV: qualitaet.wert + h, ipEV: -qualitaet.wert + h,
+    bestResponseOop: qualitaet.beste0 + h, bestResponseIp: qualitaet.beste1 + h,
+    knoten
+  };
+}
+
+function handverlaufLesen(text) {
+  fordern(typeof text === "string" && text.length <= REGELN.dateiMaxBytes, "Handverlauf ist zu groß.");
+  fordern(/\*\*\* SUMMARY \*\*\*/i.test(text), "Nur abgeschlossene Hände mit *** SUMMARY *** importieren.");
+  fordern((text.match(/\*\*\* SUMMARY \*\*\*/gi) || []).length === 1, "Bitte genau eine abgeschlossene Hand importieren.");
+  const hero = /Dealt to (.+?) \[([^\]]+)\]/i.exec(text);
+  fordern(hero, "Eigene Karten fehlen. Unterstützt wird PokerStars-ähnlicher Handverlauftext.");
+  const karten = kartenLesen(hero[2]);
+  fordern(karten.length === 2, "Eigene Karten im Handverlauf sind ungültig.");
+  let board = [];
+  const summary = /(?:^|\n)Board \[([^\]]+)\]/i.exec(text);
+  if (summary) board = kartenLesen(summary[1]);
+  else {
+    const zeilen = text.split(/\r?\n/);
+    for (const zeile of zeilen) if (/^\*\*\* (FLOP|TURN|RIVER) \*\*\*/.test(zeile)) {
+      const klammern = [...zeile.matchAll(/\[([^\]]+)\]/g)];
+      const letzte = klammern.flatMap((m) => kartenLesen(m[1]));
+      if (letzte.length >= board.length) board = letzte;
+    }
+  }
+  fordern([0, 3, 4, 5].includes(board.length), "Board im Handverlauf ist ungültig.");
+  eindeutig([...karten, ...board]);
+  const blinds = /\(([€$£]?[\d.]+)\/([€$£]?[\d.]+)/.exec(text);
+  return {
+    abgeschlossen: true, hero: karten.map(karteText).join(" "),
+    board: board.map(karteText).join(" "),
+    blinds: blinds ? [blinds[1], blinds[2]] : null,
+    format: "PokerStars-ähnlicher Text", hinweis: "Gegnerische Ranges müssen als Annahme ergänzt werden."
+  };
+}
+
+self.onmessage = ({ data }) => {
+  try {
+    const fn = { equity: equityBerechnen, river: riverLoesen, history: handverlaufLesen,
+      icm: (x) => icmBerechnen(x.stacks, x.preise) }[data.art];
+    if (!fn) throw new Error("Unbekannte Berechnung.");
+    self.postMessage({ id: data.id, ok: true, ergebnis: fn(data.eingabe) });
+  } catch (fehler) {
+    self.postMessage({ id: data.id, ok: false, fehler: String(fehler.message || fehler) });
+  }
+};
+</script>
+<script>"use strict";
+(() => {
+  const konfig = JSON.parse(document.getElementById("app-config").textContent);
+  const LIMITS = konfig.regeln;
+  const VERSION = konfig.version;
+  const $ = (id) => document.getElementById(id);
+  const format = (n, stellen = 2) => Number(n).toLocaleString("de-DE", { maximumFractionDigits: stellen, minimumFractionDigits: 0 });
+  const prozent = (n, stellen = 1) => format(100 * n, stellen) + " %";
+  const el = (tag, text, klasse) => {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (klasse) node.className = klasse;
+    return node;
+  };
+  let worker = null, auftrag = 0, aktiveForm = null, letzteLoesung = null, solverEingaben = null;
+  let icmProfil = null, quiz = null, gespeichertWarnung = false;
+  let handImportGeneration = 0, sicherungGeneration = 0;
+  const statistikKey = "training", profileKey = "turniere";
+  const speicherKey = "poker-labor.daten.v1";
+
+  function melden(text, fehler = false) {
+    $("meldung").textContent = text;
+    $("meldung").className = fehler ? "fehler" : "";
+    $("meldung").hidden = false;
+  }
+
+  function laden(key, standard) {
+    try { const daten = JSON.parse(localStorage.getItem(speicherKey) || "{}"); return daten?.[key] ?? standard; }
+    catch { return standard; }
+  }
+
+  function speichern(key, daten) {
+    try {
+      let bestand = JSON.parse(localStorage.getItem(speicherKey) || "{}");
+      if (!bestand || typeof bestand !== "object" || Array.isArray(bestand)) bestand = {};
+      bestand[key] = daten;
+      localStorage.setItem(speicherKey, JSON.stringify(bestand)); return true;
+    }
+    catch {
+      if (!gespeichertWarnung) melden("Der Browser kann diese Daten nicht dauerhaft speichern. Exportiere wichtige Hände als JSON.", true);
+      gespeichertWarnung = true;
+      return false;
+    }
+  }
+
+  let statistik = laden(statistikKey, { anzahl: 0, verlust: 0 });
+  if (!Number.isSafeInteger(statistik.anzahl) || statistik.anzahl < 0 || !Number.isFinite(statistik.verlust) || statistik.verlust < 0)
+    statistik = { anzahl: 0, verlust: 0 };
+  let profile = laden(profileKey, []);
+  if (!Array.isArray(profile)) profile = [];
+  profile = profile.filter((p) => p && typeof p.name === "string" && p.name.length <= 80
+    && typeof p.stacks === "string" && typeof p.preise === "string").slice(0, 20);
+
+  function nummer(id, min = 0) {
+    const text = $(id).value.trim();
+    const wert = Number(text.replace(",", "."));
+    if (!text || !Number.isFinite(wert) || wert < min) throw new Error("Bitte einen gültigen Wert für „" + $(id).closest("label").childNodes[0].textContent.trim() + "“ eingeben.");
+    return wert;
+  }
+
+  function zeigeTab(name) {
+    const gueltig = ["analyse", "solver", "training", "icm", "hilfe"];
+    if (!gueltig.includes(name)) name = "analyse";
+    for (const tab of gueltig) $("tab-" + tab).hidden = tab !== name;
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      const aktiv = button.dataset.tab === name;
+      button.classList.toggle("active", aktiv);
+      if (aktiv) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    history.replaceState(null, "", "#" + name);
+  }
+
+  function beschaeftigt(aktiv, text) {
+    $("arbeit").hidden = !aktiv;
+    $("arbeit-text").textContent = text || "Berechnung läuft …";
+    document.querySelectorAll("[data-job]").forEach((b) => { b.disabled = aktiv; });
+    $("abbrechen").disabled = !aktiv;
+  }
+
+  function abbrechen(meldung = true) {
+    const lief = !!worker;
+    if (worker) worker.terminate();
+    worker = null; aktiveForm = null; auftrag++;
+    beschaeftigt(false);
+    if (lief && meldung) melden("Berechnung abgebrochen. Es wurde kein neues Ergebnis übernommen.");
+  }
+
+  function rechnen(art, eingabe, form, text, fertig) {
+    abbrechen(false);
+    $("meldung").hidden = true;
+    const id = ++auftrag;
+    aktiveForm = form;
+    beschaeftigt(true, text);
+    try {
+      const blob = new Blob([$("worker-source").textContent], { type: "text/javascript" });
+      const url = URL.createObjectURL(blob);
+      worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      worker.onmessage = ({ data }) => {
+        if (data.id !== auftrag || id !== auftrag) return;
+        worker.terminate(); worker = null; aktiveForm = null;
+        beschaeftigt(false);
+        if (!data.ok) { melden(data.fehler, true); return; }
+        try { fertig(data.ergebnis); } catch (fehler) { melden(fehler.message, true); }
+      };
+      worker.onerror = () => {
+        if (id !== auftrag) return;
+        abbrechen(false);
+        melden("Die Berechnung konnte im Browser nicht gestartet werden. Nutze eine aktuelle Version von Edge, Chrome oder Firefox.", true);
+      };
+      worker.postMessage({ id, art, eingabe });
+    } catch (fehler) { abbrechen(false); melden(fehler.message, true); }
+  }
+
+  function leer(id, titel, text) {
+    const box = el("div", undefined, "empty");
+    box.append(el("h2", titel), el("p", text));
+    $(id).replaceChildren(box);
+  }
+
+  function invalidieren(form) {
+    if (aktiveForm === form) abbrechen(false);
+    if (form === "analyse-form") {
+      handImportGeneration++;
+      leer("analyse-ergebnis", "Eingaben geändert.", "Berechne die Hand mit den aktuellen Angaben erneut.");
+    }
+    if (form === "solver-form") {
+      letzteLoesung = null; solverEingaben = null; quiz = null;
+      leer("solver-ergebnis", "Spielmodell geändert.", "Berechne die Strategie für diese Angaben erneut.");
+      leer("training-frage", "Trainingsgrundlage geändert.", "Berechne zuerst eine neue River-Strategie.");
+    }
+    if (form === "icm-form") {
+      icmProfil = null; $("profil-speichern").disabled = true;
+      leer("icm-ergebnis", "Turnierdaten geändert.", "Berechne die Preisgeldanteile erneut.");
+    }
+  }
+
+  document.querySelectorAll("form").forEach((form) => {
+    form.addEventListener("input", () => invalidieren(form.id));
+  });
+  document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => zeigeTab(b.dataset.tab)));
+  window.addEventListener("hashchange", () => zeigeTab(location.hash.slice(1)));
+  $("abbrechen").addEventListener("click", () => abbrechen());
+
+  function kartenZeigen(text) {
+    const box = el("div", undefined, "cards");
+    const norm = text.replaceAll("♣", "c").replaceAll("♦", "d").replaceAll("♥", "h").replaceAll("♠", "s").replaceAll("10", "T");
+    for (const m of norm.matchAll(/([2-9TJQKA])([cdhs])/gi)) {
+      const farbe = m[2].toLowerCase();
+      const zeichen = { c: "♣", d: "♦", h: "♥", s: "♠" }[farbe];
+      box.append(el("span", m[1].toUpperCase() + zeichen, "card" + ("dh".includes(farbe) ? " red" : "")));
+    }
+    return box;
+  }
+
+  function statistikBlock(werte) {
+    const box = el("div", undefined, "stats");
+    for (const [name, wert] of werte) {
+      const feld = el("div");
+      feld.append(el("span", name, "stat-label"), el("strong", wert));
+      box.append(feld);
+    }
+    return box;
+  }
+
+  function titelZeile(titel, tag) {
+    const box = el("div", undefined, "result-title");
+    box.append(el("h2", titel), el("span", tag, "tag"));
+    return box;
+  }
+
+  function handEingabe() {
+    if (!$("abgeschlossen").checked) throw new Error("Bestätige zuerst, dass die Hand abgeschlossen ist.");
+    const gegner = $("gegner").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    return { abgeschlossen: true, hero: $("hero").value.trim(), board: $("board").value.trim(),
+      gegner, samples: nummer("samples", 100), seed: nummer("seed"), pot: nummer("analyse-pot"), call: nummer("analyse-call") };
+  }
+
+  $("analyse-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      const input = handEingabe();
+      rechnen("equity", input, "analyse-form", "Kartenverteilungen werden ausgewertet …", (r) => {
+        const box = $("analyse-ergebnis"); box.replaceChildren();
+        box.append(titelZeile("Dein erwarteter Potanteil", r.methode), kartenZeigen(input.hero + " " + input.board));
+        box.append(el("div", prozent(r.equity), "big-number"), el("div", "Equity gegen " + (r.spieler - 1) + " eingegebene gegnerische Range(s)", "number-label"));
+        const track = el("div", undefined, "equity-track"), balken = el("span");
+        balken.style.width = String(r.equity * 100) + "%"; track.append(balken); box.append(track);
+        box.append(statistikBlock([["Alleiniger Sieg", prozent(r.sieg)], ["Geteilter Pot", prozent(r.split)],
+          ["Niederlage", prozent(r.verlust)], [r.intervall95 ? "Stichproben" : "Kombinationen", format(r.samples, 0)]]));
+        if (r.intervall95) box.append(el("p", "Konservatives 95-%-Intervall (Hoeffding): " + prozent(r.intervall95[0]) + " bis " + prozent(r.intervall95[1]) + ". Seed: " + r.seed + ".", "small"));
+        if (input.call > 0) {
+          const kostenquote = input.call / (input.pot + input.call);
+          box.append(el("p", "Unmittelbarer Preis des damaligen Calls: " + prozent(kostenquote) + " = Call ÷ (Pot + Call).", "small"));
+        }
+        box.append(el("p", "Die Range-Annahmen bestimmen das Ergebnis. Zukünftige Einsätze, Rake und ICM sind in dieser Equity nicht enthalten. Daraus wird keine automatische Spielaktion abgeleitet.", "result-note"));
+      });
+    } catch (fehler) { melden(fehler.message, true); }
+  });
+
+  $("analyse-beispiel").addEventListener("click", () => {
+    invalidieren("analyse-form");
+    $("hero").value = "As Ah"; $("board").value = ""; $("gegner").value = "KsKh";
+    $("analyse-pot").value = "10"; $("analyse-call").value = "5"; $("abgeschlossen").checked = true;
+    melden("Synthetisches Beispiel geladen: Asse gegen Könige. Die Equity wird erst beim Berechnen ermittelt.");
+  });
+
+  function handSetzen(daten) {
+    if (!daten || daten.abgeschlossen !== true || typeof daten.hero !== "string" || typeof daten.board !== "string")
+      throw new Error("Die Datei muss eine abgeschlossene Hand mit hero und board enthalten.");
+    if (daten.gegner !== undefined && (!Array.isArray(daten.gegner) || daten.gegner.length < 1
+      || daten.gegner.length >= LIMITS.spielerMax || daten.gegner.some((s) => typeof s !== "string" || s.length > 20000)))
+      throw new Error("Gegnerische Ranges in der Datei sind ungültig.");
+    invalidieren("analyse-form");
+    $("hero").value = daten.hero; $("board").value = daten.board;
+    $("gegner").value = (daten.gegner || ["random"]).join("\n");
+    $("abgeschlossen").checked = true;
+    if (Number.isFinite(daten.pot) && daten.pot >= 0) $("analyse-pot").value = String(daten.pot);
+    if (Number.isFinite(daten.call) && daten.call >= 0) $("analyse-call").value = String(daten.call);
+    zeigeTab("analyse");
+    melden("Abgeschlossene Hand geladen. Prüfe Ranges und Board am betrachteten Zeitpunkt; Textimport zeigt zunächst das finale Board.");
+  }
+
+  $("hand-datei").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const generation = ++handImportGeneration;
+    event.target.value = "";
+    try {
+      if (file.size > LIMITS.dateiMaxBytes) throw new Error("Die Handdatei darf höchstens 200 KB groß sein.");
+      const text = await file.text();
+      if (generation !== handImportGeneration) return;
+      if (file.name.toLowerCase().endsWith(".json")) {
+        const daten = JSON.parse(text);
+        if (daten.schema !== "poker-labor/hand/1") throw new Error("Unbekanntes Handdatei-Format.");
+        handSetzen(daten);
+      } else rechnen("history", text, "analyse-form", "Abgeschlossener Handverlauf wird gelesen …", handSetzen);
+    } catch (fehler) { if (generation === handImportGeneration) melden(fehler.message, true); }
+  });
+
+  function herunterladen(dateiname, daten) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: "application/json" }));
+    const link = el("a"); link.href = url; link.download = dateiname; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  $("hand-export").addEventListener("click", () => {
+    try { herunterladen("Poker-Labor.hand.json", { schema: "poker-labor/hand/1", version: VERSION, ...handEingabe() }); }
+    catch (fehler) { melden(fehler.message, true); }
+  });
+
+  function solverBeispiel() {
+    invalidieren("solver-form");
+    $("river-board").value = "Ah 7d 4c 2s 9h";
+    $("oop").value = "AsKd,AcQc,KsQd,8c6c"; $("ip").value = "AdJc,KcQh,8d6d,9s9d";
+    $("river-pot").value = "10"; $("river-bet").value = "5"; $("river-stack").value = "20";
+    $("iterationen").value = "5000"; $("toleranz").value = "0.002";
+  }
+
+  $("solver-beispiel").addEventListener("click", () => { solverBeispiel(); melden("Synthetisches River-Beispiel geladen. Alle Strategiezahlen werden neu berechnet."); });
+
+  function riverStart(training = false) {
+    try {
+      invalidieren("solver-form");
+      const input = { board: $("river-board").value, oop: $("oop").value, ip: $("ip").value,
+        pot: nummer("river-pot", 0.01), bet: nummer("river-bet", 0.01), stack: nummer("river-stack", 0.01),
+        iterationen: nummer("iterationen", 100), toleranz: nummer("toleranz"), zeitlimitMs: LIMITS.laufzeitStandardMs };
+      rechnen("river", input, "solver-form", "Der eigene River-Solver lernt und prüft seine Strategie …", (r) => {
+        letzteLoesung = r; solverEingaben = input;
+        solverZeigen(r); quizNaechstes();
+        if (training) zeigeTab("training");
+      });
+    } catch (fehler) { melden(fehler.message, true); }
+  }
+  $("solver-form").addEventListener("submit", (event) => { event.preventDefault(); riverStart(); });
+
+  function solverZeigen(r) {
+    const box = $("solver-ergebnis"); box.replaceChildren();
+    box.append(titelZeile("Berechnete Durchschnittsstrategie", r.zielErreicht ? "Qualitätsziel erreicht" : "Ziel noch offen"));
+    box.append(kartenZeigen(solverEingaben.board));
+    box.append(statistikBlock([["Ausnutzbarkeit / Pot", prozent(r.exploitabilityPot, 3)], ["Iterationen", format(r.iterationen, 0)],
+      ["Rechenzeit", format(r.laufzeitMs / 1000, 2) + " s"], ["Gültige Handpaare", format(r.kombinationsPaare, 0)]]));
+    const label = el("label", "Entscheidung im Spielbaum"), auswahl = el("select");
+    auswahl.id = "knoten-auswahl";
+    r.knoten.forEach((knoten, i) => { const option = el("option", knoten.name); option.value = String(i); auswahl.append(option); });
+    label.append(auswahl); box.append(label);
+    const tabelle = el("div", undefined, "table-scroll"); box.append(tabelle);
+    function tabelleZeigen(index) {
+      const knoten = r.knoten[index], table = el("table"), head = el("thead"), row = el("tr");
+      ["Hand", knoten.aktionen[0], knoten.aktionen[1], "EV " + knoten.aktionen[0], "EV " + knoten.aktionen[1]].forEach((x) => row.append(el("th", x)));
+      head.append(row); table.append(head);
+      const body = el("tbody");
+      knoten.haende.forEach((hand) => {
+        const tr = el("tr"); tr.append(el("td", hand.hand));
+        for (const p of hand.haeufigkeiten) {
+          const td = el("td"), feld = el("div", undefined, "freq"), balken = el("div", undefined, "freqbar"), anteil = el("span");
+          anteil.style.width = (p * 100) + "%"; balken.append(anteil);
+          feld.append(balken, el("span", hand.erreichbar ? prozent(p) : "unerreicht")); td.append(feld); tr.append(td);
+        }
+        hand.ev.forEach((ev) => tr.append(el("td", ev === null ? "—" : format(ev, 3))));
+        body.append(tr);
+      });
+      table.append(body); tabelle.replaceChildren(table);
+    }
+    auswahl.addEventListener("change", () => tabelleZeigen(Number(auswahl.value))); tabelleZeigen(0);
+    box.append(el("p", "EV in deiner Eingabeeinheit, relativ zum Aufgeben des bestehenden Pots. Ausnutzbarkeit = mittlere Best-Response-Verbesserung. Das Qualitätsziel ist keine Prozentangabe zur Zuverlässigkeit.", "result-note"));
+    if (!r.zielErreicht) box.append(el("p", "Iterationengrenze oder Zeitbudget erreicht. Die Näherung hat das gewählte Qualitätsziel noch nicht erreicht.", "small"));
+  }
+
+  function statistikZeigen() {
+    $("training-anzahl").textContent = format(statistik.anzahl, 0);
+    $("training-verlust").textContent = statistik.anzahl ? prozent(statistik.verlust / statistik.anzahl, 3) + " Pot" : "—";
+  }
+
+  function quizNaechstes() {
+    if (!letzteLoesung) return;
+    const kandidaten = [];
+    letzteLoesung.knoten.forEach((knoten) => knoten.haende.forEach((hand) => {
+      if (hand.erreichbar && hand.ev.every(Number.isFinite)) kandidaten.push({ knoten, hand });
+    }));
+    if (!kandidaten.length) return;
+    const gewaehlt = kandidaten[Math.floor(Math.random() * kandidaten.length)];
+    quiz = { ...gewaehlt, beantwortet: false };
+    const box = $("training-frage"); box.replaceChildren();
+    box.append(titelZeile("Was würdest du tun?", quiz.knoten.name), kartenZeigen(solverEingaben.board));
+    box.append(el("p", "Deine Hand", "stat-label"), kartenZeigen(quiz.hand.hand));
+    box.append(el("p", "Pot: " + format(letzteLoesung.pot) + " · Betgröße: " + format(letzteLoesung.bet), "small"));
+    const antworten = el("div", undefined, "answers"), feedback = el("div"); feedback.id = "training-feedback";
+    quiz.knoten.aktionen.forEach((aktion, index) => {
+      const button = el("button", aktion, "answer"); button.dataset.antwort = String(index);
+      button.addEventListener("click", () => antwort(index, antworten, feedback)); antworten.append(button);
+    });
+    const weiter = el("button", "Nächste Entscheidung →", "text-button"); weiter.addEventListener("click", quizNaechstes);
+    box.append(antworten, feedback, weiter);
+  }
+
+  function antwort(index, antworten, feedback) {
+    if (!quiz || quiz.beantwortet) return;
+    quiz.beantwortet = true;
+    antworten.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    const ev = quiz.hand.ev[index], best = Math.max(...quiz.hand.ev), verlust = Math.max(0, best - ev);
+    statistik.anzahl++; statistik.verlust += verlust / letzteLoesung.pot;
+    speichern(statistikKey, statistik); statistikZeigen();
+    feedback.className = "feedback";
+    feedback.append(el("strong", "Deine Aktion: " + quiz.knoten.aktionen[index]));
+    feedback.append(el("p", "Modellhäufigkeit: " + prozent(quiz.hand.haeufigkeiten[index]) + " · Aktions-EV: " + format(ev, 3)));
+    feedback.append(el("p", "Abstand zum höheren Aktions-EV: " + format(verlust, 3) + " (" + prozent(verlust / letzteLoesung.pot, 3) + " des Pots)."));
+    feedback.append(el("p", "Die berechnete Strategie ist eine Näherung. Bei gemischten Strategien liegen die Aktionswerte meist nahe beieinander."));
+  }
+
+  $("training-start").addEventListener("click", () => { solverBeispiel(); riverStart(true); });
+  $("training-reset").addEventListener("click", () => {
+    statistik = { anzahl: 0, verlust: 0 }; speichern(statistikKey, statistik); statistikZeigen();
+  });
+
+  function zahlenListe(id) {
+    const werte = $(id).value.trim().split(/[;\s]+/).filter(Boolean).map((s) => Number(s.replace(",", ".")));
+    if (!werte.length || werte.some((n) => !Number.isFinite(n))) throw new Error("Stacks und Auszahlungen zeilenweise als Zahlen eingeben.");
+    return werte;
+  }
+
+  function profileZeigen(aktuell = "") {
+    $("profile").replaceChildren();
+    const neu = el("option", "Neues Profil"); neu.value = ""; $("profile").append(neu);
+    profile.forEach((p, i) => { const opt = el("option", p.name); opt.value = String(i); $("profile").append(opt); });
+    $("profile").value = aktuell;
+  }
+
+  $("profile").addEventListener("change", () => {
+    invalidieren("icm-form");
+    const p = profile[Number($("profile").value)];
+    if ($("profile").value !== "" && p) { $("turnier-name").value = p.name; $("stacks").value = p.stacks; $("preise").value = p.preise; }
+  });
+
+  $("icm-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      const daten = { stacks: zahlenListe("stacks"), preise: zahlenListe("preise") };
+      const profil = { name: $("turnier-name").value.trim(), stacks: $("stacks").value, preise: $("preise").value };
+      rechnen("icm", daten, "icm-form", "Alle Platzierungswahrscheinlichkeiten werden berechnet …", (r) => {
+        icmProfil = profil; $("profil-speichern").disabled = false;
+        const box = $("icm-ergebnis"); box.replaceChildren();
+        box.append(titelZeile("Erwartete Preisgeldanteile", "Exaktes ICM"));
+        box.append(statistikBlock([["Verbleibende Spieler", String(r.spieler.length)], ["Restlicher Preispool", format(r.preispool)]]));
+        const table = el("table"), head = el("thead"), row = el("tr");
+        ["Spieler", "Stack", "Chips", "Preisgeld-EV", "Preisgeld"].forEach((x) => row.append(el("th", x)));
+        head.append(row); table.append(head); const body = el("tbody");
+        r.spieler.forEach((p, i) => {
+          const tr = el("tr"); [String(i + 1), format(p.stack), prozent(p.chipAnteil), format(p.preisgeldEV, 3), prozent(p.preisgeldAnteil)].forEach((x) => tr.append(el("td", x))); body.append(tr);
+        });
+        table.append(body); const scroll = el("div", undefined, "table-scroll"); scroll.append(table); box.append(scroll);
+        box.append(el("p", "Malmuth-Harville-Modell mit vollständigen Stacks. Preisgeld-EV hat dieselbe Einheit wie deine Auszahlungen. Bountys und strategische Spielstärkeunterschiede sind nicht enthalten.", "result-note"));
+      });
+    } catch (fehler) { melden(fehler.message, true); }
+  });
+
+  $("profil-speichern").addEventListener("click", () => {
+    if (!icmProfil) return;
+    if (!icmProfil.name) { melden("Bitte dem Turnierprofil einen Namen geben und erneut berechnen.", true); return; }
+    const neu = profile.filter((p) => p.name !== icmProfil.name);
+    if (neu.length >= 20) { melden("Maximal 20 Turnierprofile. Lösche zuerst ein altes Profil.", true); return; }
+    neu.push(icmProfil);
+    if (speichern(profileKey, neu)) { profile = neu; profileZeigen(String(profile.length - 1)); melden("Turnierprofil lokal gespeichert."); }
+  });
+  $("profil-loeschen").addEventListener("click", () => {
+    const auswahl = $("profile").value;
+    if (auswahl === "") { melden("Wähle zuerst ein gespeichertes Profil."); return; }
+    const neu = profile.filter((_, i) => i !== Number(auswahl));
+    if (speichern(profileKey, neu)) { profile = neu; profileZeigen(); melden("Turnierprofil gelöscht."); }
+  });
+  $("icm-beispiel").addEventListener("click", () => {
+    invalidieren("icm-form"); $("turnier-name").value = "Finaltisch – Beispiel";
+    $("stacks").value = "50000\n30000\n20000"; $("preise").value = "50\n30\n20"; $("profile").value = "";
+  });
+
+  
+  $("sicherung-export").addEventListener("click", () => {
+    herunterladen("Poker-Labor-Sicherung.json", { schema: "poker-labor/sicherung/1", version: VERSION,
+      turniere: profile, training: statistik });
+  });
+  $("sicherung-import").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const generation = ++sicherungGeneration;
+    event.target.value = "";
+    try {
+      if (file.size > LIMITS.dateiMaxBytes) throw new Error("Die Sicherung darf höchstens 200 KB groß sein.");
+      const text = await file.text();
+      if (generation !== sicherungGeneration) return;
+      const daten = JSON.parse(text);
+      if (!daten || daten.schema !== "poker-labor/sicherung/1" || !Array.isArray(daten.turniere)
+        || daten.turniere.length > 20 || !daten.training) throw new Error("Unbekanntes Sicherungsformat.");
+      const turniere = daten.turniere.map((p) => {
+        if (!p || typeof p.name !== "string" || !p.name.trim() || p.name.length > 80
+          || typeof p.stacks !== "string" || p.stacks.length > 20000
+          || typeof p.preise !== "string" || p.preise.length > 20000) throw new Error("Turnierprofil in der Sicherung ist ungültig.");
+        return { name: p.name, stacks: p.stacks, preise: p.preise };
+      });
+      const training = daten.training;
+      if (!Number.isSafeInteger(training.anzahl) || training.anzahl < 0
+        || !Number.isFinite(training.verlust) || training.verlust < 0) throw new Error("Trainingsstand ist ungültig.");
+      const neuerStand = { anzahl: training.anzahl, verlust: training.verlust };
+      // Ein einzelner Storage-Schreibvorgang: Fehler lassen den alten Bestand bestehen.
+      localStorage.setItem(speicherKey, JSON.stringify({ turniere, training: neuerStand }));
+      abbrechen(false); profile = turniere; statistik = neuerStand;
+      profileZeigen(); statistikZeigen(); invalidieren("icm-form");
+      melden("Sicherung wiederhergestellt. Vorhandene Profile und Trainingsstatistik wurden ersetzt.");
+    } catch (fehler) { if (generation === sicherungGeneration) melden("Sicherung nicht übernommen: " + fehler.message, true); }
+  });
+
+  window.addEventListener("beforeunload", () => { if (worker) worker.terminate(); });
+  statistikZeigen(); profileZeigen(); zeigeTab(location.hash.slice(1) || "analyse");
+})();
+</script>
+</body>
+</html>

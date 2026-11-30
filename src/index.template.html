@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Poker-Labor · Offline lernen</title>
+<style>{{STIL}}</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <a class="brand" href="#analyse" aria-label="Poker-Labor Start"><span class="brand-mark">PL</span><span>Poker-Labor<small>Dein lokales Strategiestudio</small></span></a>
+  <div class="side-label">DEIN LABOR</div>
+  <nav aria-label="Bereiche">
+    <button class="nav-item active" data-tab="analyse" aria-current="page"><span aria-hidden="true">♧</span> Handanalyse</button>
+    <button class="nav-item" data-tab="solver"><span aria-hidden="true">◇</span> River-Solver</button>
+    <button class="nav-item" data-tab="training"><span aria-hidden="true">◎</span> Training</button>
+    <button class="nav-item" data-tab="icm"><span aria-hidden="true">▥</span> Turnier &amp; ICM</button>
+    <button class="nav-item" data-tab="hilfe"><span aria-hidden="true">?</span> Hilfe</button>
+  </nav>
+  <div class="side-bottom"><span class="status-dot"></span> Lokal auf deinem Gerät<br><small>Version {{VERSION}} · ohne Konto</small></div>
+</aside>
+<main>
+  <header class="topbar"><span>STUDIEREN. VERSTEHEN. TRAINIEREN.</span><span class="pill">Offline · Kostenlos</span></header>
+  <div id="meldung" role="status" aria-live="polite" hidden></div>
+  <div id="arbeit" class="work-status" role="status" aria-live="polite" hidden><span class="spinner"></span><span id="arbeit-text">Berechnung läuft …</span><button id="abbrechen" class="text-button">Abbrechen</button></div>
+
+  <section id="tab-analyse" class="page" aria-labelledby="titel-analyse">
+    <div class="page-heading"><div><p class="eyebrow">ABGESCHLOSSENE HÄNDE</p><h1 id="titel-analyse">Was steckte in deiner Hand?</h1><p class="lead">Untersuche Karten und Ranges. Sieh, wie viel vom Showdown-Pot deiner Hand rechnerisch gehört.</p></div><button id="analyse-beispiel" class="secondary">Beispiel laden</button></div>
+    <div class="grid two">
+      <form id="analyse-form" class="panel">
+        <div class="panel-heading"><h2>Deine Situation</h2><span class="tag">NL Hold’em</span></div>
+        <div class="fields two"><label>Eigene Karten<input id="hero" value="As Ah" placeholder="z. B. Kc Qd" autocomplete="off" spellcheck="false" required></label><label>Board am Entscheidungspunkt<input id="board" placeholder="leer, 3, 4 oder 5 Karten" autocomplete="off" spellcheck="false"></label></div>
+        <label>Gegnerische Ranges <span class="hint">Eine Range pro Zeile · maximal acht Gegner</span><textarea id="gegner" rows="3" spellcheck="false">KsKh</textarea></label>
+        <p class="field-note">Beispiele: <code>QQ+, AJs+, KQo</code> oder <code>AsKd:0.5</code>. <code>random</code> bedeutet alle möglichen Hände.</p>
+        <div class="fields two"><label>Pot vor damaligem Call<input id="analyse-pot" inputmode="decimal" value="10"></label><label>Damals zu zahlender Call<input id="analyse-call" inputmode="decimal" value="5"></label></div>
+        <div class="fields two"><label>Simulationen<select id="samples"><option value="1000">1.000 · schnell</option><option value="5000" selected>5.000 · Standard</option><option value="20000">20.000 · genauer</option><option value="50000">50.000 · ausführlich</option></select></label><label>Startwert für Wiederholbarkeit<input id="seed" inputmode="numeric" value="20261130"></label></div>
+        <label class="check"><input id="abgeschlossen" type="checkbox"><span>Die Hand ist abgeschlossen; ich analysiere sie nachträglich.</span></label>
+        <button type="submit" class="primary" data-job>Equity berechnen <span aria-hidden="true">→</span></button>
+        <div class="form-actions"><label class="file-button secondary">Hand importieren<input id="hand-datei" type="file" accept=".txt,.json" hidden></label><button id="hand-export" type="button" class="text-button">Eingaben exportieren</button></div>
+      </form>
+      <div class="panel result-panel" id="analyse-ergebnis" aria-live="polite"><div class="empty"><span class="empty-symbol" aria-hidden="true">♠</span><h2>Aus Karten werden Zahlen.</h2><p>Berechne deine Equity gegen selbst gewählte Ranges. Auf dem River werden kleine Ranges vollständig durchgerechnet.</p><p class="small">Equity ist dein erwarteter Potanteil. Sie ist keine Aktionshäufigkeit und allein keine Spielempfehlung.</p></div></div>
+    </div>
+  </section>
+
+  <section id="tab-solver" class="page" aria-labelledby="titel-solver" hidden>
+    <div class="page-heading"><div><p class="eyebrow">EIGENER MATHEMATISCHER SOLVER</p><h1 id="titel-solver">Eine River-Situation verstehen.</h1><p class="lead">Lass zwei Ranges gegeneinander lernen. Untersuche die gemischte Strategie und den Wert jeder Aktion.</p></div><button id="solver-beispiel" class="secondary">Beispiel laden</button></div>
+    <div class="notice"><strong>Modell dieser Version:</strong> zwei Spieler, eine feste Betgröße, Check/Bet und Fold/Call. Ohne Raises, Rake oder ICM. Alle Ergebnisse gelten ausschließlich für dieses Modell.</div>
+    <div class="grid solver-grid">
+      <form id="solver-form" class="panel">
+        <h2>Das Spielmodell</h2>
+        <label>Fünf Boardkarten<input id="river-board" value="Ah 7d 4c 2s 9h" required spellcheck="false"></label>
+        <label>Range OOP <span class="hint">Spieler handelt zuerst</span><textarea id="oop" rows="2" spellcheck="false">AsKd,AcQc,KsQd,8c6c</textarea></label>
+        <label>Range IP <span class="hint">Spieler handelt danach</span><textarea id="ip" rows="2" spellcheck="false">AdJc,KcQh,8d6d,9s9d</textarea></label>
+        <div class="fields three"><label>Pot<input id="river-pot" inputmode="decimal" value="10" required></label><label>Betgröße<input id="river-bet" inputmode="decimal" value="5" required></label><label>Reststack<input id="river-stack" inputmode="decimal" value="20" required></label></div>
+        <div class="fields two"><label>Iterationengrenze<select id="iterationen"><option>1000</option><option selected>5000</option><option>10000</option><option>20000</option></select></label><label>Qualitätsziel<select id="toleranz"><option value="0.005">0,5 % des Pots</option><option value="0.002" selected>0,2 % des Pots</option><option value="0.0005">0,05 % des Pots</option></select></label></div>
+        <p class="field-note">Alle Beträge in derselben Einheit, etwa BB. Maximal {{RIVER_MAX}} Kombinationen je Range. Zeitbudget: {{ZEIT_SEKUNDEN}} Sekunden.</p>
+        <button type="submit" class="primary" data-job>Strategie berechnen <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="panel result-panel" id="solver-ergebnis" aria-live="polite"><div class="empty"><span class="empty-symbol" aria-hidden="true">◇</span><h2>Deine Ranges. Deine Strategie.</h2><p>Der eigene CFR-Solver berechnet Aktionshäufigkeiten aus deinem Modell. Die Best-Response-Prüfung misst anschließend seine Ausnutzbarkeit.</p></div></div>
+    </div>
+  </section>
+
+  <section id="tab-training" class="page" aria-labelledby="titel-training" hidden>
+    <div class="page-heading"><div><p class="eyebrow">AUS DEM MODELL INS VERSTÄNDNIS</p><h1 id="titel-training">Deine Entscheidung. Dein Lernmoment.</h1><p class="lead">Trainiere eine selbst berechnete River-Strategie. Das Feedback zeigt Frequenzen und modellierten EV-Unterschied.</p></div><button id="training-start" class="secondary" data-job>Beispiel berechnen</button></div>
+    <div class="grid two">
+      <div class="panel" id="training-frage"><div class="empty"><span class="empty-symbol" aria-hidden="true">◎</span><h2>Berechne zuerst eine Strategie.</h2><p>Deine letzte River-Lösung wird zur Trainingsgrundlage. Oder starte direkt mit unserem synthetischen Beispiel.</p></div></div>
+      <div class="panel"><h2>Dein Trainingsstand</h2><div class="stats"><div><span class="stat-label">Entscheidungen</span><strong id="training-anzahl">0</strong></div><div><span class="stat-label">Ø Modell-EV-Abstand</span><strong id="training-verlust">—</strong></div></div><p class="small">Gleichmäßig ausgewählte, erreichbare Modellentscheidungen. Der Trainingsstand ist keine Gewinnprognose.</p><button id="training-reset" class="text-button">Trainingsstand zurücksetzen</button></div>
+    </div>
+  </section>
+
+  <section id="tab-icm" class="page" aria-labelledby="titel-icm" hidden>
+    <div class="page-heading"><div><p class="eyebrow">TURNIER-ANALYSE</p><h1 id="titel-icm">Was sind deine Chips wert?</h1><p class="lead">Übersetze Stacks und Auszahlungen in erwartetes Preisgeld. Speichere Turnierprofile lokal für später.</p></div><button id="icm-beispiel" class="secondary">Beispiel laden</button></div>
+    <div class="notice">Exaktes ICM für 2 bis {{ICM_MAX}} verbleibende Spieler mit vollständigen Stacks. Bountys und zukünftige Spielstärke werden hier nicht bewertet.</div>
+    <div class="grid two">
+      <form id="icm-form" class="panel">
+        <label>Gespeichertes Profil<select id="profile"><option value="">Neues Profil</option></select></label>
+        <label>Turniername<input id="turnier-name" value="Finaltisch – Beispiel" maxlength="80"></label>
+        <div class="fields two"><label>Stacks <span class="hint">Ein Spieler pro Zeile</span><textarea id="stacks" rows="5">50000
+30000
+20000</textarea></label><label>Auszahlungen <span class="hint">Platz 1, Platz 2, …</span><textarea id="preise" rows="5">50
+30
+20</textarea></label></div>
+        <p class="field-note">Alle verbleibenden Spieler angeben. Nicht aufgeführte letzte Plätze erhalten 0. Auszahlungen absteigend eingeben.</p>
+        <button type="submit" class="primary" data-job>Preisgeldanteile berechnen <span aria-hidden="true">→</span></button>
+        <div class="form-actions"><button type="button" id="profil-speichern" class="secondary" disabled>Profil speichern</button><button type="button" id="profil-loeschen" class="text-button">Profil löschen</button></div>
+      </form>
+      <div class="panel result-panel" id="icm-ergebnis" aria-live="polite"><div class="empty"><span class="empty-symbol" aria-hidden="true">▥</span><h2>Chips und Preisgeld sind verschieden.</h2><p>ICM berücksichtigt die Auszahlungssprünge. Ein doppelter Stack bedeutet nicht automatisch doppeltes erwartetes Preisgeld.</p></div></div>
+    </div>
+  </section>
+
+  <section id="tab-hilfe" class="page" aria-labelledby="titel-hilfe" hidden>
+    <div class="page-heading"><div><p class="eyebrow">SO FUNKTIONIERT DEIN LABOR</p><h1 id="titel-hilfe">Einfach anfangen. Grenzen verstehen.</h1><p class="lead">Alle Berechnungen laufen auf deinem Gerät. Es gibt keine Anmeldung, keine Datenübertragung und keine Laufzeitgebühren.</p></div></div>
+    <div class="help-grid">
+      <article class="panel"><h2>1. Handanalyse</h2><p>Trage eine abgeschlossene Hand ein. Für den betrachteten Zeitpunkt nimmst du nur die damals bekannten Boardkarten. Bei Preflop bleibt das Board leer.</p><p>Gegnerische Ranges sind deine Modellannahme. <code>random</code> umfasst alle möglichen Hände. Ein importierter Text zeigt zunächst das finale Board; kürze es für eine frühere Entscheidung.</p><p>Monte-Carlo zeigt ein konservatives 95-%-Intervall nach Hoeffding. Es berücksichtigt auch seltene, noch nicht beobachtete Ergebnisse und gilt für Potanteile bei Splits. Range-Annahmen bleiben eine eigene Unsicherheitsquelle.</p></article>
+      <article class="panel"><h2>2. River-Solver</h2><p>OOP handelt zuerst, IP danach. Nach einem Check kann IP checken oder setzen. Gegen eine Bet kann der andere Spieler folden oder callen. Eine Erhöhung ist im Modell nicht enthalten.</p><p>Die Ausnutzbarkeit ist der Mittelwert beider Best-Response-Verbesserungen. Kleiner ist besser. Sie bewertet dieses Spielmodell, nicht vollständiges No-Limit Hold’em.</p></article>
+      <article class="panel"><h2>3. Aktionshäufigkeit und EV</h2><p>Eine Bet-Häufigkeit von 60 % bedeutet: Die Strategie setzt diese Hand in 60 % der entsprechenden Situationen. Es bedeutet nicht 60 % Gewinnwahrscheinlichkeit.</p><p>Der Aktions-EV zeigt den erwarteten Ertrag gegenüber dem Aufgeben des bestehenden Pots. Frühere Einsätze sind bereits versunken. Beträge behalten die von dir gewählte Einheit.</p><p>Training bewertet den Abstand zum höheren Aktions-EV der berechneten Durchschnittsstrategie. Kleine Unterschiede können aus der verbleibenden Solver-Näherung stammen.</p></article>
+      <article class="panel"><h2>4. Turnier und ICM</h2><p>Gib die Stacks aller verbleibenden Spieler und die restlichen Auszahlungen ein. {{ICM_MAX}} Spieler sind die Obergrenze dieser Version. Es gibt keine automatische Schätzung anderer Tische.</p><p>ICM ist hier ein separater Rechner. River-Strategien enthalten weder ICM noch KO-, PKO- oder Mystery-Bounty-Bewertung.</p></article>
+      <article class="panel"><h2>Karten und Ranges eingeben</h2><p><code>As</code> = Pik-Ass, <code>Kd</code> = Karo-König, <code>Qh</code> = Herz-Dame, <code>Tc</code> = Kreuz-Zehn. Auch Farbsymbole funktionieren.</p><p><code>AA</code> = alle Ass-Paare, <code>AKs</code> = gleiche Farbe, <code>KQo</code> = unterschiedliche Farben. <code>QQ+</code>, <code>AJs+</code> und Gewichte wie <code>AsKd:0.5</code> werden unterstützt. Überlappende Range-Einträge werden abgelehnt.</p></article>
+      <article class="panel"><h2>Speichern und Importieren</h2><p>Turnierprofile und Trainingsstand liegen im Speicher dieses Browsers. Je nach Browser können lokale Dateien eingeschränkten Speicherzugriff haben. Die App meldet Speicherfehler.</p><p>Speichere vor einem Update oder Browserwechsel eine Sicherung deiner Profile und Trainingsstatistik. Das Laden einer Sicherung ersetzt diese gespeicherten Daten.</p><div class="form-actions"><button id="sicherung-export" class="secondary">Sicherung herunterladen</button><label class="file-button secondary">Sicherung laden<input id="sicherung-import" type="file" accept=".json" hidden></label></div><p>Exportiere Hände als JSON für eine dauerhafte Sicherung. Textimport unterstützt genau eine abgeschlossene PokerStars-ähnliche Hand mit eigenen Karten und SUMMARY-Abschnitt. Universelle Anbieterparser sind noch nicht enthalten.</p></article>
+    </div>
+    <div class="panel coverage"><h2>Abdeckung dieser Version</h2><table><thead><tr><th>Bereich</th><th>Verfügbar</th></tr></thead><tbody><tr><td>Eigener Solver</td><td>Begrenztes Heads-up-River-Spiel, eine Betgröße, ohne Raises/Rake</td></tr><tr><td>Equity</td><td>Preflop bis River, 2 bis {{SPIELER_MAX}} Spieler gegen eingegebene Ranges</td></tr><tr><td>ICM</td><td>Exakte Preisgeldanteile für 2 bis {{ICM_MAX}} Spieler</td></tr><tr><td>Training</td><td>Erreichbare Entscheidungen deiner letzten River-Lösung</td></tr><tr><td>Handanalyse</td><td>Manuelle Eingabe, JSON und abgeschlossener PokerStars-ähnlicher Text</td></tr><tr><td>Weitere Solver-Abdeckung</td><td>Preflop-/Flop-/Turn-Solver, Multiway-Solver, Rake und Bounty-Modelle offen</td></tr></tbody></table></div>
+  </section>
+  <footer>Dein Poker-Labor · {{VERSION}} <span>Berechnete Modelle. Sichtbare Annahmen.</span></footer>
+</main>
+</div>
+<script id="app-config" type="application/json">{{KONFIG}}</script>
+<script id="worker-source" type="text/plain">{{KERN}}
+self.onmessage = ({ data }) => {
+  try {
+    const fn = { equity: equityBerechnen, river: riverLoesen, history: handverlaufLesen,
+      icm: (x) => icmBerechnen(x.stacks, x.preise) }[data.art];
+    if (!fn) throw new Error("Unbekannte Berechnung.");
+    self.postMessage({ id: data.id, ok: true, ergebnis: fn(data.eingabe) });
+  } catch (fehler) {
+    self.postMessage({ id: data.id, ok: false, fehler: String(fehler.message || fehler) });
+  }
+};
+</script>
+<script>{{APP}}</script>
+</body>
+</html>

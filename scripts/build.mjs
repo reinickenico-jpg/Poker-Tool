@@ -1,0 +1,27 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { paketBauen } from "../src/paket.mjs";
+import { REGELN } from "../src/kern.mjs";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const lesen = (name) => readFile(path.join(root, name), "utf8");
+const [vorlage, kern, app, stil, versionText] = await Promise.all([
+  lesen("src/index.template.html"), lesen("src/kern.mjs"), lesen("src/app.js"),
+  lesen("src/style.css"), lesen("VERSION")
+]);
+const version = versionText.trim();
+const html = paketBauen({ vorlage, kern, app, stil, version, regeln: REGELN });
+if (process.argv.includes("--check")) {
+  const vorhanden = await lesen("Poker-Labor.html");
+  if (vorhanden !== html) throw new Error("Poker-Labor.html ist veraltet. npm run build ausführen.");
+  console.log("HTML-Paket und VERSION stimmen mit den Quellen überein.");
+} else {
+  await mkdir(path.join(root, "dist"), { recursive: true });
+  await writeFile(path.join(root, "Poker-Labor.html"), html, "utf8");
+  await writeFile(path.join(root, "dist/Poker-Labor.html"), html, "utf8");
+  for (const name of ["README.md", "HILFE.md", "VERSION", "LICENSE"]) {
+    await writeFile(path.join(root, "dist", name), await lesen(name), "utf8");
+  }
+  console.log("Offline-Paket gebaut: dist/Poker-Labor.html, Version " + version);
+}

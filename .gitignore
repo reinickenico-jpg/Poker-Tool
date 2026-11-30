@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+benchmark-*.json
+privat/
+*.hand.json
+*.sqlite
+*.db
+.env
+.env.*
+.DS_Store
