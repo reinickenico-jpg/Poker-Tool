@@ -44,7 +44,7 @@ Bekannte Karten werden aus den Ranges entfernt. Widersprechen sich gegnerische H
 - **Equity:** Erwarteter eigener Anteil am Showdown-Pot gegen die eingegebenen Ranges. Bei einem geteilten Pot zählt der eigene Bruchteil.
 - **Alleiniger Sieg:** Wahrscheinlichkeit, den Showdown alleine zu gewinnen.
 - **Geteilter Pot:** Wahrscheinlichkeit, am besten Blatt beteiligt zu sein und den Pot zu teilen.
-- **95-%-Stichprobenintervall:** Ungefähre Unsicherheit der Monte-Carlo-Berechnung. Falsche Range-Annahmen und zukünftiges Spiel sind darin nicht enthalten.
+- **95-%-Stichprobenintervall:** Konservatives Hoeffding-Intervall für Potanteile zwischen 0 und 1. Es bleibt auch bei seltenen, in der Stichprobe nicht beobachteten Ergebnissen und bei geteilten Pots sinnvoll. Falsche Range-Annahmen und zukünftiges Spiel sind darin nicht enthalten.
 - **Preis des Calls:** Call geteilt durch Pot plus Call. Der eingegebene Pot enthält den gegnerischen Einsatz bereits. Diese Kostenquote entscheidet allein nicht über einen profitablen Call.
 
 Auf dem River werden kleine Range-Produkte bis 100.000 vollständig enumeriert. Sonst läuft Monte-Carlo mit dem angegebenen Startwert. Gleiche Eingaben und gleicher Startwert liefern dieselben Simulationsergebnisse. Höchstens 50.000 Samples, insgesamt 2–9 Spieler.

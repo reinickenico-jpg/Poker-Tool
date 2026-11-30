@@ -207,3 +207,37 @@ test("Abgeschlossene Hand importieren; laufende und mehrere Hände ablehnen", ()
   const ohneSummaryBoard = verlauf.replace("\nBoard [2c 4d 7h 9s Tc]", "");
   assert.equal(handverlaufLesen(ohneSummaryBoard).board, "2c 4d 7h 9s Tc");
 });
+
+test("Range-Gewichte mit der Ziffernfolge 10 bleiben Zahlen", () => {
+  nah(bereichLesen("AsKd:0.10")[0].gewicht, 0.1);
+  nah(bereichLesen("AsKd:10")[0].gewicht, 10);
+  nah(bereichLesen("AsKd:1000000")[0].gewicht, 1000000);
+  const zehn = bereichLesen("10c9c:0.10")[0];
+  nah(zehn.gewicht, 0.1);
+  assert.deepEqual(zehn.karten, kartenLesen("9cTc"));
+});
+
+test("Hoeffding-Intervall bleibt bei unbeobachteten seltenen Verlusten offen", () => {
+  const r = equityBerechnen({ hero: "AhAd", board: "AsAcKsQs", gegner: ["KcKd:999999,JsTs:1"], samples: 5000, seed: 12 });
+  nah(r.equity, 1);
+  assert.equal(r.intervallMethode, "Hoeffding (konservativ)");
+  assert.ok(r.intervall95[0] < 0.999999);
+  nah(r.intervall95[1], 1);
+  nah(1 - r.intervall95[0], Math.sqrt(Math.log(40) / 10000));
+});
+
+test("ICM erhält auch bei subnormalen positiven Stacks den Preispool", () => {
+  const r = icmBerechnen([Number.MIN_VALUE, Number.MIN_VALUE], [70, 30]);
+  nah(r.spieler[0].preisgeldEV, 50);
+  nah(r.spieler[1].preisgeldEV, 50);
+});
+
+test("Gemeinsame Skalierung winziger Range-Gewichte verändert die Berechnung nicht", () => {
+  const normal = { hero: "AhAd", board: "AsAcKsQs", gegner: ["KcKd,JsTs"], samples: 1000, seed: 12 };
+  const winzig = { ...normal, gegner: ["KcKd:5e-324,JsTs:5e-324"] };
+  assert.deepEqual(equityBerechnen(normal), equityBerechnen(winzig));
+  const input = { board: "2c4d7h9sTc", oop: "AsAh", ip: "KcKd", pot: 10, bet: 5, iterationen: 100 };
+  const a = riverLoesen(input), b = riverLoesen({ ...input, oop: "AsAh:5e-324", ip: "KcKd:5e-324" });
+  nah(a.oopEV, b.oopEV);
+  nah(a.exploitability, b.exploitability);
+});

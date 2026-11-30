@@ -31,7 +31,7 @@ Die Oberfläche zeigt **Aktionshäufigkeit**, **Equity** und **Ausnutzbarkeit** 
 
 Das River-Spiel ist eine dokumentierte Abstraktion, kein vollständiger No-Limit-Hold'em-Solver. Preflop-/Flop-/Turn-Strategien, Multiway-Strategien, Rake und ICM-Terminalwerte sind in diesem Solver noch nicht enthalten. Der ICM-Rechner ist separat; KO, PKO und Mystery Bounty werden nicht bewertet.
 
-Eine Equity ist keine GTO-Strategie. Für mehrere Gegner wird die gemeinsame Range-Verteilung unter Ausschluss widersprüchlicher Karten verwendet. Das angezeigte 95-%-Intervall betrifft die Monte-Carlo-Stichprobe und erfasst keine fehlerhaften Range-Annahmen.
+Eine Equity ist keine GTO-Strategie. Für mehrere Gegner wird die gemeinsame Range-Verteilung unter Ausschluss widersprüchlicher Karten verwendet. Das konservative 95-%-Intervall nach Hoeffding betrifft die Monte-Carlo-Stichprobe und erfasst keine fehlerhaften Range-Annahmen.
 
 Der Import setzt eine abgeschlossene Hand voraus. Anbieterübergreifende vollständige Handparser und Bild-OCR sind noch nicht enthalten. Die Anwendung liest keine laufenden Tische.
 

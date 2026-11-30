@@ -20,3 +20,6 @@
 ### Behoben
 - Überholte asynchrone Dateiimporte werden verworfen.
 - Navigation über das Markenlogo aktualisiert den sichtbaren Bereich.
+- Zehner-Kartennotation verändert numerische Range-Gewichte nicht mehr.
+- Konservatives Hoeffding-Intervall verhindert trügerische Sicherheit bei seltenen Ergebnissen und unterstützt Multiway-Splits.
+- ICM und Range-Verteilungen bleiben bei gemeinsam sehr kleinen positiven Eingaben numerisch stabil.

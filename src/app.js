@@ -189,7 +189,7 @@
         balken.style.width = String(r.equity * 100) + "%"; track.append(balken); box.append(track);
         box.append(statistikBlock([["Alleiniger Sieg", prozent(r.sieg)], ["Geteilter Pot", prozent(r.split)],
           ["Niederlage", prozent(r.verlust)], [r.intervall95 ? "Stichproben" : "Kombinationen", format(r.samples, 0)]]));
-        if (r.intervall95) box.append(el("p", "Ungefähres 95-%-Stichprobenintervall: " + prozent(r.intervall95[0]) + " bis " + prozent(r.intervall95[1]) + ". Seed: " + r.seed + ".", "small"));
+        if (r.intervall95) box.append(el("p", "Konservatives 95-%-Intervall (Hoeffding): " + prozent(r.intervall95[0]) + " bis " + prozent(r.intervall95[1]) + ". Seed: " + r.seed + ".", "small"));
         if (input.call > 0) {
           const kostenquote = input.call / (input.pot + input.call);
           box.append(el("p", "Unmittelbarer Preis des damaligen Calls: " + prozent(kostenquote) + " = Call ÷ (Pot + Call).", "small"));

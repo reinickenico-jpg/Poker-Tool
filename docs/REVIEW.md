@@ -35,3 +35,14 @@ GitHub-Actions-Prüfungen unter Linux/Windows und Chromium-Bedienprüfung stehen
 
 - Asynchrone Dateilesevorgänge werden generationenweise zugeordnet. Ein älterer Import darf weder eine neuere Datei noch zwischenzeitliche manuelle Eingaben überschreiben. Regressionstest mit absichtlich verzögerter Datei hinzugefügt.
 - Navigation über das Markenlogo reagiert auf Hash-Änderungen; eigener Bediencheck ergänzt.
+
+## Unabhängiger Senior-Review
+
+Ein separater Review-Agent hat die Mathematik und Datenflüsse gelesen und zwei fachliche P2-Befunde reproduziert:
+
+1. Globale Ersetzung von `10` veränderte Range-Gewichte wie `0.10`, `10` und `1000000`. Normalisierung ist jetzt auf Karten-Zehner vor einer Farbe begrenzt; Gewichtsregressionen ergänzt.
+2. Das Normalintervall konnte bei null beobachteter Varianz auf [1,1] kollabieren, obwohl seltene Verluste möglich waren. Jetzt wird eine konservative Hoeffding-Schranke für Potanteile in [0,1] verwendet; der seltene-Verlust-Fall ist als Regression enthalten. Hilfe und Fachbeschreibung sind angepasst.
+
+Die unabhängige Prüfung ist ein KI-Code-Review, kein menschliches Gutachten. GitHub Actions des vorherigen UI-Fix-Stands war erfolgreich; die mathematischen Korrekturen werden erneut geprüft.
+
+3. Zusätzlich reproduzierter P3-Randwert: ICM verlor Preisgeldmasse bei subnormalen Stacks durch die Reihenfolge von Multiplikation und Division. Die Reihenfolge ist korrigiert und getestet. Der zugehörige numerische Selbstreview fand auch unterlaufende Range-Produkte und verzerrte subnormale Zufallsgrenzen; eine relative Skalierung pro Range behebt dies. Regressionen vergleichen winzige mit normalen Gewichten.

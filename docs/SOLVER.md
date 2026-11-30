@@ -2,7 +2,7 @@
 
 ## River-Spiel
 
-Zwei gewichtete private Ranges, fünf gemeinsame Karten, bestehender Pot P und feste Bet B. Gegenseitige Kartenkonflikte werden entfernt. Für gültige private Handpaare gilt die Chance-Verteilung proportional zum Produkt der Range-Gewichte, anschließend gemeinsam normalisiert.
+Zwei gewichtete private Ranges, fünf gemeinsame Karten, bestehender Pot P und feste Bet B. Gegenseitige Kartenkonflikte werden entfernt. Für gültige private Handpaare gilt die Chance-Verteilung proportional zum Produkt der Range-Gewichte, anschließend gemeinsam normalisiert. Zur numerischen Stabilität wird jede Range vor Wahrscheinlichkeitsrechnungen relativ zu ihrem größten Gewicht skaliert; die Modellverteilung bleibt dadurch unverändert.
 
 Vier Informationsmengen pro zugehöriger privater Hand:
 1. OOP am Anfang: Check / Bet.
@@ -54,13 +54,13 @@ Die vollständige Fünf-Karten-Prüfung enumeriert alle 2.598.960 Hände. Weiter
 
 River-Equity wird bei einem Range-Größenprodukt bis 100.000 exakt berechnet. Sonst erfolgt Monte-Carlo. Gegnerranges werden unabhängig gezogen und die gesamte Ziehung bei Kartenkonflikten verworfen. Damit entsteht die gemeinsame Produktverteilung, bedingt auf konsistente Karten. Zukünftige Boardkarten werden ohne Zurücklegen gezogen. Mehrere Sieger teilen den Pot gleichmäßig.
 
-Das Monte-Carlo-Intervall verwendet die Stichprobenvarianz des Potanteils; bei Multiway-Splits ist dieser Anteil keine Bernoulli-Variable. Das normale 95-%-Intervall ist eine Näherung, insbesondere an Randwerten.
+Das Monte-Carlo-Intervall nutzt die Hoeffding-Schranke für unabhängige Potanteile in [0,1]. Bei alpha = 0,05 ist der Radius sqrt(log(2/alpha)/(2*n)); das Intervall wird auf [0,1] begrenzt. Es ist konservativ, unterstützt Multiway-Splits und kollabiert bei null beobachteter Varianz nicht zu einem einzelnen Wert. Die Aussage setzt die im Monte-Carlo-Modell angenommene unabhängige Stichprobe voraus; Range- und Modellfehler sind nicht enthalten.
 
 ## ICM
 
 Exakte Malmuth-Harville-Bewertung durch dynamische Programmierung über Teilmengen bereits vergebener Plätze. Die Wahrscheinlichkeit des nächsten Platzes ist der Stack geteilt durch die Summe verbleibender Stacks.
 
-Maximal zwölf Spieler, vollständige positive Stacks, absteigende Auszahlungen. Kein Bounty- oder Skill-Modell. Der verbleibende Stacktotal wird direkt summiert, um Auslöschung bei stark unterschiedlichen Stackgrößen zu vermeiden.
+Maximal zwölf Spieler, vollständige positive Stacks, absteigende Auszahlungen. Kein Bounty- oder Skill-Modell. Der verbleibende Stacktotal wird direkt summiert, um Auslöschung bei stark unterschiedlichen Stackgrößen zu vermeiden. Zuerst wird das Stackverhältnis berechnet und danach die Zustandswahrscheinlichkeit multipliziert; so unterläuft das Zwischenprodukt gleich kleiner subnormaler Stacks nicht.
 
 ## Grenzen und nächste fachliche Schritte
 
@@ -74,6 +74,7 @@ Maximal zwölf Spieler, vollständige positive Stacks, absteigende Auszahlungen.
 ## Primärquellen
 
 - Zinkevich, Johanson, Bowling, Piccione: [Regret Minimization in Games with Incomplete Information](https://poker.cs.ualberta.ca/publications/NIPS07-cfr.pdf).
+- [Stanford: Concentration Inequalities, Hoeffding](https://ai.stanford.edu/~gwthomas/notes/concentration.html).
 - [ICMIZER: Basic ICM Calculator](https://support.icmpoker.com/en/articles/3699959-basic-icm-calculator).
 
 Die Implementierung und Tests stammen aus diesem Projekt. Quellen erläutern die zugrunde liegenden Verfahren.

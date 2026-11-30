@@ -5,7 +5,7 @@
 export const REGELN = Object.freeze({
   spielerMax: 9, icmSpielerMax: 12, riverKombosMax: 64,
   equitySamplesMax: 50000, iterationenMax: 20000, laufzeitMaxMs: 15000,
-  dateiMaxBytes: 200000, laufzeitStandardMs: 8000, modell: "river-eine-bet-v1"
+  dateiMaxBytes: 200000, laufzeitStandardMs: 8000, equityAlpha: 0.05, modell: "river-eine-bet-v1"
 });
 
 const RAENGE = "23456789TJQKA";
@@ -30,7 +30,7 @@ export function karteText(karte) {
 export function kartenLesen(text) {
   fordern(typeof text === "string" && text.length <= 10000, "Kartentext ist ungültig.");
   const norm = text.replaceAll("♣", "c").replaceAll("♦", "d")
-    .replaceAll("♥", "h").replaceAll("♠", "s").replaceAll("10", "T");
+    .replaceAll("♥", "h").replaceAll("♠", "s").replace(/10(?=[cdhs])/gi, "T");
   const karten = [];
   const rest = norm.replace(/([2-9TJQKA])([cdhs])/gi, (_, rang, farbe) => {
     karten.push(RAENGE.indexOf(rang.toUpperCase()) * 4 + FARBEN.indexOf(farbe.toLowerCase()));
@@ -64,7 +64,7 @@ export function bereichLesen(text, toteKarten = []) {
       hinzufuegen(r1 * 4 + f1, r2 * 4 + f2, gewicht);
     }
   }
-  const norm = text.replaceAll("♣", "c").replaceAll("♦", "d").replaceAll("♥", "h").replaceAll("♠", "s").replaceAll("10", "T")
+  const norm = text.replaceAll("♣", "c").replaceAll("♦", "d").replaceAll("♥", "h").replaceAll("♠", "s").replace(/10(?=[cdhs])/gi, "T")
     .replace(/([2-9TJQKA][cdhs])\s+([2-9TJQKA][cdhs])(?=\s|,|;|:|$)/gi, "$1$2");
   const tokens = norm.trim().split(/[\s,;]+/).filter(Boolean);
   fordern(tokens.length > 0, "Bitte eine Range angeben.");
@@ -172,6 +172,11 @@ export function zufall(seed = 123456789) {
   };
 }
 
+function gewichteSkalieren(range) {
+  const maximum = Math.max(...range.map((kombo) => kombo.gewicht));
+  return range.map((kombo) => ({ ...kombo, gewicht: kombo.gewicht / maximum }));
+}
+
 function getrennt(a, b) {
   return !a.some((k) => b.includes(k));
 }
@@ -184,9 +189,9 @@ export function equityBerechnen(eingabe) {
   eindeutig([...hero, ...board]);
   fordern(Array.isArray(eingabe.gegner) && eingabe.gegner.length >= 1
     && eingabe.gegner.length < REGELN.spielerMax, "Ein bis acht gegnerische Ranges angeben.");
-  const ranges = eingabe.gegner.map((r) => bereichLesen(r, [...hero, ...board]));
+  const ranges = eingabe.gegner.map((r) => gewichteSkalieren(bereichLesen(r, [...hero, ...board])));
   const produkt = ranges.reduce((n, r) => n * r.length, 1);
-  let n = 0, gesamt = 0, anteilSum = 0, quadratSum = 0, siege = 0, splits = 0;
+  let n = 0, gesamt = 0, anteilSum = 0, siege = 0, splits = 0;
   function auswerten(haende, vollBoard, gewicht) {
     const werte = [hero, ...haende].map((h) => wertIntern([...h, ...vollBoard]));
     const best = Math.max(...werte);
@@ -195,7 +200,6 @@ export function equityBerechnen(eingabe) {
     n++;
     gesamt += gewicht;
     anteilSum += gewicht * anteil;
-    quadratSum += gewicht * anteil * anteil;
     if (anteil === 1) siege += gewicht;
     if (anteil > 0 && anteil < 1) splits += gewicht;
   }
@@ -245,12 +249,15 @@ export function equityBerechnen(eingabe) {
   }
   fordern(gesamt > 0, "Die gegnerischen Ranges sind gemeinsam nicht möglich.");
   const equity = anteilSum / gesamt;
-  const standardfehler = exakt ? 0 : Math.sqrt(Math.max(0, quadratSum / gesamt - equity * equity) / Math.max(1, n - 1));
+  // Hoeffding für unabhängige Potanteile in [0,1]; bleibt auch bei null
+  // beobachteter Varianz und bei Multiway-Splits konservativ.
+  const radius = exakt ? 0 : Math.sqrt(Math.log(2 / REGELN.equityAlpha) / (2 * n));
   return {
     methode: exakt ? "Exakte River-Enumeration" : "Monte-Carlo",
     equity, sieg: siege / gesamt, split: splits / gesamt,
     verlust: 1 - (siege + splits) / gesamt, samples: n,
-    intervall95: exakt ? null : [Math.max(0, equity - 1.96 * standardfehler), Math.min(1, equity + 1.96 * standardfehler)],
+    intervallMethode: exakt ? null : "Hoeffding (konservativ)",
+    intervall95: exakt ? null : [Math.max(0, equity - radius), Math.min(1, equity + radius)],
     seed: exakt ? null : (eingabe.seed ?? 20261130), spieler: ranges.length + 1
   };
 }
@@ -276,7 +283,7 @@ export function icmBerechnen(stacks, auszahlungen) {
     if (platz >= auszahlungen.length || !wahrscheinlichkeit[maske]) continue;
     const rest = SUM(stacks.filter((_, i) => !(maske & (1 << i))));
     for (let i = 0; i < n; i++) if (!(maske & (1 << i))) {
-      const p = wahrscheinlichkeit[maske] * stacks[i] / rest;
+      const p = wahrscheinlichkeit[maske] * (stacks[i] / rest);
       anteile[i] += p * auszahlungen[platz];
       wahrscheinlichkeit[maske | (1 << i)] += p;
     }
@@ -325,10 +332,11 @@ export function riverLoesen(eingabe) {
   const werte0 = oop.map((c) => wertIntern([...c.karten, ...board]));
   const werte1 = ip.map((c) => wertIntern([...c.karten, ...board]));
   const paare = [];
+  const oopChance = gewichteSkalieren(oop), ipChance = gewichteSkalieren(ip);
   let normal = 0;
   for (let i = 0; i < oop.length; i++) for (let j = 0; j < ip.length; j++) {
     if (!getrennt(oop[i].karten, ip[j].karten)) continue;
-    const w = oop[i].gewicht * ip[j].gewicht;
+    const w = oopChance[i].gewicht * ipChance[j].gewicht;
     normal += w;
     paare.push({ i, j, w, s: Math.sign(werte0[i] - werte1[j]) });
   }
