@@ -10,7 +10,7 @@ const endlich = (x, name, min = 0, max = 1e12) => {
   fordern(typeof x === "number" && Number.isFinite(x) && x >= min && x <= max, name + " ist ungültig.");
   return x;
 };
-function chipzahl(wert, einheit, name) {
+export function chipzahl(wert, einheit, name) {
   endlich(wert, name);
   const roh = wert / einheit, ganz = Math.round(roh);
   fordern(Number.isSafeInteger(ganz) && ganz <= 1e10
@@ -26,8 +26,11 @@ function fertigmachen(s) {
   const lebend = s.gefoldet.map((f, i) => !f ? i : -1).filter((i) => i >= 0);
   if (lebend.length <= 1) { s.amZug = -1; return s; }
   const handlungsfaehig = lebend.filter((i) => s.rest[i] > 0);
-  if (handlungsfaehig.length === 1 && s.beitrag[handlungsfaehig[0]] >= s.hoehe)
-    s.offen[handlungsfaehig[0]] = false;
+  if (handlungsfaehig.length === 1) {
+    // Gegen ausschließlich All-ins ist nur die tatsächlich gedeckte Höhe offen.
+    s.hoehe = Math.max(...lebend.map((i) => s.beitrag[i]));
+    if (s.beitrag[handlungsfaehig[0]] >= s.hoehe) s.offen[handlungsfaehig[0]] = false;
+  }
   const kandidaten = lebend.filter((i) => s.rest[i] > 0 && s.offen[i]);
   if (!kandidaten.length) { s.amZug = -1; return s; }
   for (let offset = 0; offset < s.n; offset++) {
@@ -59,10 +62,11 @@ export function einsatzStarten(eingabe) {
         "Bei bestehenden Sidepots dürfen nur bereits all-in befindliche Spieler ausgeschlossen sein.");
       return { betrag, berechtigt: berechtigt.sort((a, b) => a - b) };
     });
-  fordern(grundtoepfe.length <= n && summe(grundtoepfe.map((p) => p.betrag)) > 0,
+  fordern(grundtoepfe.length <= n && (summe(grundtoepfe.map((p) => p.betrag)) > 0
+    || (eingabe.leererPot === true && grundtoepfe.length === 0)),
     "Zu viele oder leere bestehende Pots.");
-  const groesster = grundtoepfe.reduce((a,b) => a.berechtigt.length >= b.berechtigt.length ? a : b);
-  fordern(groesster.berechtigt.length === n, "Der Hauptpot muss alle zu Beginn lebenden Spieler umfassen.");
+  const groesster = grundtoepfe.length ? grundtoepfe.reduce((a,b) => a.berechtigt.length >= b.berechtigt.length ? a : b) : null;
+  fordern(!groesster || groesster.berechtigt.length === n, "Der Hauptpot muss alle zu Beginn lebenden Spieler umfassen.");
   for (const a of grundtoepfe) for (const b of grundtoepfe) {
     fordern(a.berechtigt.every((i) => b.berechtigt.includes(i)) || b.berechtigt.every((i) => a.berechtigt.includes(i)),
       "Sidepot-Berechtigungen müssen geschachtelt sein.");
@@ -236,6 +240,24 @@ export function potVerteilen(s, staerke) {
   fordern(summe(auszahlungen) + g.rake === aktuellerPot(s), "Chip-Erhaltung verletzt.");
   return { auszahlungen, rueckgaben: g.rueck, rake: g.rake, bruttoGerufen: g.brutto,
     toepfe: g.toepfe.map((p) => ({ betrag: p.betrag, berechtigt: p.berechtigt, rake: p.rake })) };
+}
+
+/** Setzreihenfolge nach Blinds/Initialisierung neu bestimmen. */
+export function einsatzReihenfolge(s, naechster) {
+  fordern(Number.isInteger(naechster) && naechster >= 0 && naechster < s.n, "Ungültiger erster Sitz.");
+  return fertigmachen({ ...s, offen: [...s.offen], naechster });
+}
+
+/** Gerufene Beträge ohne Rake in die nächste Street übertragen. */
+export function setzrundeWechseln(s, naechster) {
+  fordern(s.amZug < 0, "Die laufende Setzrunde ist noch nicht abgeschlossen.");
+  const g = potGeruest(s);
+  return einsatzReihenfolge({
+    ...s, modell: { ...s.modell, grundtoepfe: g.toepfe.map((p) => ({ betrag: p.betrag, berechtigt: [...p.berechtigt] })) },
+    rest: s.rest.map((r, i) => r + g.rueck[i]), beitrag: Array(s.n).fill(0),
+    offen: s.rest.map((r, i) => !s.gefoldet[i] && r + g.rueck[i] > 0),
+    letzteAktion: Array(s.n).fill(null), hoehe: 0, volleErhoehung: s.modell.minimum
+  }, naechster);
 }
 
 function historieAnwenden(s, historie = []) {

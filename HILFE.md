@@ -59,6 +59,27 @@ Mehrere zusammengefügte Hände werden abgelehnt. Universelle Parser für alle A
 
 **Eingaben exportieren** speichert die Angaben als JSON. Der Import führt noch keine strategische Bewertung durch.
 
+## Alle Setzrunden: Preflop, Flop, Turn und River
+
+1. **Alle Setzrunden** öffnen und die damals aktuelle Street wählen.
+2. Die Zahl der Sitze und deine Position einstellen. Die Sitze laufen ab SB über BB bis BTN; Heads-up ist BTN zugleich SB.
+3. Eigene konkrete Hand sowie die zu diesem Entscheidungspunkt angenommenen Ranges aller Spieler eingeben, einschließlich einer ganzen eigenen Range. Eine einzelne eigene Kombination bedeutet, dass auch die modellierten Gegner deine Hand kennen.
+4. Jeden Stack am Anfang dieser Street angeben; Preflop vor Blinds und Ante. Bereits gefoldete Sitze markieren. Ihre Karten bleiben im Modell unbekannte Blocker.
+5. Preflop: SB/BB und gegebenenfalls Ante einstellen. Der Anfangspot entsteht daraus automatisch. Postflop: nur die damals sichtbaren Boardkarten sowie den Hauptpot und bestehende Sidepots vor Rake angeben.
+6. Unter den erweiterten Angaben bisherige Aktionen **dieser** Street ergänzen. Sie müssen bei deiner Entscheidung enden. Beträge sind in derselben Einheit; Raise nennt den Gesamtbetrag dieser Street.
+7. Preflop-Open-Größen in BB, Postflop-Bets als Potprozente und Raises als Prozente des Pots nach Call wählen. All-in und Minimum-Größen sind zuschaltbar.
+8. **Alle verbleibenden Streets berechnen** wählen. Nach dem Lernen werden alle aktuellen Aktionen unter der Durchschnittsstrategie per frischen Stichproben ausgewertet.
+
+**Beispiel:** BTN 100 BB, SB 400 BB und BB 10 BB. Gegen SB sind 100 BB effektiv, gegen BB 10 BB. Bei vollständigen All-ins entstehen 30 BB Hauptpot und 180 BB Sidepot, und SB erhält 300 BB zurück. Das synthetische Beispiel im Programm verwendet bewusst kleine Ranges und frei gewählte Rake-Werte; es ist kein Anbieterprofil.
+
+Rake wird einmal am Ende erhoben. Kein Flop/kein Rake ist optional. Bei Big-Blind-Ante wird hier zuerst der Live-Big-Blind reserviert. Nicht vollständig gedeckte individuelle Antes werden als noch nicht unterstützt abgelehnt.
+
+Die Ausgabe ist **experimentell und hat keinen GTO-Nachweis**. Prüfe Lernbesuche deiner konkreten Hand sowie untrainierte/selten besuchte nachfolgende Entscheidungen. Die angezeigten 95-%-EV-Intervalle messen nur Stichprobenfehler einer bereits festgehaltenen Strategie. Sie beweisen weder optimalen Open/Fold noch eine bestimmte Solver-Genauigkeit. Der größte geschätzte EV kann bei breiten oder überlappenden Intervallen unsicher sein.
+
+Das Modell benutzt ein gewähltes Größenraster, bis zu 100.000 Informationsmengen und 256 Aktionen pro Pfad. Die Lernphase endet spätestens beim gewählten Zeit-/Episoden-/Speicherbudget; der Grund wird angezeigt. Aufbau und EV-Auswertung benötigen zusätzlich Zeit. Gleicher Seed ist nur bei gleicher tatsächlich ausgeführter Episodenzahl reproduzierbar. Es gibt keine Kartenabstraktion und keinen Equity-Endwert anstelle künftiger Streets; große Spiele können deshalb auf dem Laptop überwiegend untrainiert bleiben.
+
+Modelle können als **poker-labor/holdem/1** exportiert und wieder geladen werden. Der Import wird vor Feldübernahme im Worker geprüft. Ein vollständiges Beispiel liegt in **beispiel/button-100-sb-400-bb-10.json**. ICM wird durch diesen Lerner noch nicht in Handstrategien integriert. Weitere Details: **docs/ALLE_STREETS.md**.
+
 ## River-Solver: Multiway, Größen und Rake
 
 Ein vollständiges synthetisches Eingabebeispiel liegt in **beispiel/river-multiway.json**. Über **Modell laden** kann es übernommen werden.
@@ -179,6 +200,6 @@ Behalte frühere HTML-Versionen und Sicherungen, wenn du einen alten Stand wiede
 
 ## Grenzen dieser Version
 
-Der Strategie-Solver startet auf dem River und unterstützt dort mehrere Spieler, Größen, Raises, All-ins, Sidepots und Rake innerhalb des gewählten endlichen Modells. Preflop-/Flop-/Turn-Solving, ICM-Terminalwerte und Bounty-Modelle sind weitere Aufgaben. Equity früherer Straßen ist separat verfügbar.
+Der Referenzsolver berechnet den River mit exakter Qualitätsprüfung. Der neue Alle-Streets-Lerner bietet einen experimentellen Strategieentwurf für Preflop, Flop, Turn und River mit vollständigen späteren Entscheidungen, aber ohne vollständigen NLHE-GTO-Nachweis. Beide verwenden ein gewähltes Größenraster. Unvollständig gedeckte Einzelantes, ICM-Terminalwerte und Bounty-Modelle bleiben offen. Equity ist separat verfügbar.
 
 Die Anwendung hat keine automatische Bild-Erkennung oder Verbindung zu laufenden Pokertischen.

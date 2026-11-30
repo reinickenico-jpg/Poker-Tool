@@ -8,3 +8,4 @@
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
 
 .spieler-zeile{grid-template-columns:minmax(0,1fr) 100px}.advanced{margin:6px 0 22px;padding:14px;background:var(--bg);border-radius:9px;border:1px solid var(--line)}.advanced summary{cursor:pointer;font-size:12px;font-weight:650;margin-bottom:12px}.advanced label:last-child{margin-bottom:0}.answers{flex-wrap:wrap}.answer{min-width:110px}.solver-grid>.result-panel{align-self:start}
+.alle-zeile{grid-template-columns:minmax(0,1fr) 85px}.alle-zeile .check{grid-column:1/-1;margin-top:-10px}.quality-note{border-left:4px solid var(--orange)}

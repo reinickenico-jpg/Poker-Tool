@@ -1,0 +1,33 @@
+{
+  "schema": "poker-labor/holdem/1",
+  "abgeschlossen": true,
+  "modell": {
+    "strasse": "preflop",
+    "board": "",
+    "spieler": [
+      { "range": "AsKs,AcQc", "stack": 400, "gefoldet": false },
+      { "range": "AdKc,QdQh", "stack": 10, "gefoldet": false },
+      { "range": "AhKd,JsTs", "stack": 100, "gefoldet": false }
+    ],
+    "hero": 2,
+    "heroHand": "Ah Kd",
+    "bigBlind": 1,
+    "smallBlind": 0.5,
+    "ante": 0,
+    "anteModus": "alle",
+    "einheit": 0.01,
+    "waehrung": "BB",
+    "openGroessen": [2, 2.5, 3],
+    "betGroessen": [0.5, 1],
+    "raiseGroessen": [0.5, 1],
+    "allIn": true,
+    "minImmer": false,
+    "keinFlopKeinRake": true,
+    "rake": { "prozent": 5, "cap": 3, "rundung": "ab", "verteilung": "hauptpot" },
+    "historie": [],
+    "episoden": 100000,
+    "auswertungen": 512,
+    "zeitlimitMs": 8000,
+    "seed": 20261130
+  }
+}

@@ -15,6 +15,7 @@
   <div class="side-label">DEIN LABOR</div>
   <nav aria-label="Bereiche">
     <button class="nav-item active" data-tab="analyse" aria-current="page"><span aria-hidden="true">♧</span> Handanalyse</button>
+    <button class="nav-item" data-tab="alle"><span aria-hidden="true">♤</span> Alle Setzrunden</button>
     <button class="nav-item" data-tab="solver"><span aria-hidden="true">◇</span> River-Solver</button>
     <button class="nav-item" data-tab="training"><span aria-hidden="true">◎</span> Training</button>
     <button class="nav-item" data-tab="icm"><span aria-hidden="true">▥</span> Turnier &amp; ICM</button>
@@ -42,6 +43,44 @@
         <div class="form-actions"><label class="file-button secondary">Hand importieren<input id="hand-datei" type="file" accept=".txt,.json" hidden></label><button id="hand-export" type="button" class="text-button">Eingaben exportieren</button></div>
       </form>
       <div class="panel result-panel" id="analyse-ergebnis" aria-live="polite"><div class="empty"><span class="empty-symbol" aria-hidden="true">♠</span><h2>Aus Karten werden Zahlen.</h2><p>Berechne deine Equity gegen selbst gewählte Ranges. Auf dem River werden kleine Ranges vollständig durchgerechnet.</p><p class="small">Equity ist dein erwarteter Potanteil. Sie ist keine Aktionshäufigkeit und allein keine Spielempfehlung.</p></div></div>
+    </div>
+  </section>
+
+  <section id="tab-alle" class="page" aria-labelledby="titel-alle" hidden>
+    <div class="page-heading"><div><p class="eyebrow">PREFLOP · FLOP · TURN · RIVER</p><h1 id="titel-alle">Position und jeder Stack zählen.</h1><p class="lead">Untersuche eine abgeschlossene Entscheidung oder ein Trainingsmodell. Der neue Kern spielt alle verbleibenden Setzrunden mit Bets, Raises, All-ins und Rake bis zum Handende aus.</p></div><button id="alle-beispiel" class="secondary">Beispiel laden</button></div>
+    <div class="notice"><strong>Experimentelle Strategienäherung, kein GTO-Nachweis.</strong> Der Lerner verwendet frische Karten und vollständige Fortsetzungen. Selten besuchte Situationen können noch untrainiert sein. Frequenzen und Stichproben-EVs sind kein Nachweis für optimales Spiel.</div>
+    <div class="grid solver-grid">
+      <form id="alle-form" class="panel">
+        <h2>Dein Entscheidungspunkt</h2>
+        <div class="fields two"><label>Setzrunde<select id="alle-strasse"><option value="preflop">Preflop</option><option value="flop">Flop</option><option value="turn">Turn</option><option value="river">River</option></select></label><label>Besetzte Sitze<select id="alle-n"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label></div>
+        <label>Damals sichtbare Boardkarten<input id="alle-board" spellcheck="false" placeholder="Preflop bleibt das Board leer" disabled></label>
+        <div class="fields two"><label>Deine Position<select id="alle-hero"></select></label><label>Deine konkrete Hand<input id="alle-hand" value="Ah Kd" spellcheck="false" required></label></div>
+        <label>Einheit aller Beträge<select id="alle-waehrung"><option>BB</option><option>€</option><option>$</option><option>Chips</option></select></label>
+        <p class="field-note">Sitze im Uhrzeigersinn ab SB; im Heads-up beginnt BTN/SB. Stacks am Anfang dieser Street eingeben, Preflop vor Blinds und Ante. Bereits gefoldete Sitze markieren.</p>
+        <div id="alle-spieler"></div>
+        <p class="field-note">Alle Ranges sind öffentliche Modellannahmen. Trage auch für dich eine ganze Range ein; deine konkrete Hand wird daraus abgefragt. Eine einzelne mögliche Hand in deiner Range ist auch den modellierten Gegnern bekannt.</p>
+        <div class="fields three"><label>Small Blind<input id="alle-sb" value="0.5" inputmode="decimal"></label><label>Big Blind<input id="alle-bb" value="1" inputmode="decimal"></label><label>Chipeinheit<input id="alle-quantum" value="0.01" inputmode="decimal"></label></div>
+        <div class="fields two"><label>Ante<input id="alle-ante" value="0" inputmode="decimal"></label><label>Ante-Art<select id="alle-ante-modus"><option value="alle">Pro Spieler</option><option value="bb">Big-Blind-Ante</option></select></label></div>
+        <label>Hauptpot am Street-Anfang, vor Rake<input id="alle-pot" value="6" inputmode="decimal" disabled></label>
+        <p id="alle-pot-hinweis" class="field-note">Preflop berechnen sich Pot und offene Einsätze aus Blinds und Ante.</p>
+        <label>Preflop-Open auf insgesamt … BB<input id="alle-open" value="2 2.5 3" required></label>
+        <div class="fields two"><label>Postflop-Bets in % Pot<input id="alle-bet" value="50 100" required></label><label>Raises in % nach Call<input id="alle-raise" value="50 100" required></label></div>
+        <div class="fields two"><label class="check"><input id="alle-allin" type="checkbox" checked><span>All-in ergänzen</span></label><label class="check"><input id="alle-min" type="checkbox"><span>Minimum-Größen ergänzen</span></label></div>
+        <div class="fields two"><label>Rake in %<input id="alle-rake" value="5" inputmode="decimal"></label><label>Rake-Cap pro Hand<input id="alle-cap" value="3" inputmode="decimal" placeholder="leer = unbegrenzt"></label></div>
+        <label class="check"><input id="alle-nfnr" type="checkbox" checked><span>Kein Rake, wenn die Hand vor dem Flop endet</span></label>
+        <details class="alle-details advanced"><summary>Historie, bestehende Sidepots und Rechenbudget</summary>
+          <label>Bisherige Aktionen dieser Street<textarea id="alle-historie" rows="3" spellcheck="false" placeholder="fold&#10;raise 2.5&#10;call"></textarea></label>
+          <p class="field-note">Je eine Aktion ab dem regulären ersten aktiven Sitz. Raise-Beträge sind Gesamtbeträge dieser Street. Die Historie muss bei deiner Entscheidung enden. Sie ersetzt keine Range-Annahmen.</p>
+          <label>Zusätzliche bereits bestehende Sidepots<textarea id="alle-sidepots" rows="2" spellcheck="false" placeholder='[{"betrag":12,"spieler":[1,3]}]'></textarea></label>
+          <div class="fields two"><label>Rake-Rundung<select id="alle-rundung"><option value="ab">Abrunden</option><option value="naechste">Zur nächsten Chipeinheit</option><option value="auf">Aufrunden</option></select></label><label>Rake-Verteilung<select id="alle-rakeverteilung"><option value="hauptpot">Hauptpot zuerst</option><option value="proportional">Proportional</option></select></label></div>
+          <div class="fields two"><label>Trajektorien<select id="alle-episoden"><option>1000</option><option>10000</option><option selected>100000</option><option>500000</option></select></label><label>EV-Stichproben je Aktion<select id="alle-samples"><option>64</option><option selected>512</option><option>2000</option><option>5000</option></select></label></div>
+          <div class="fields two"><label>Lernbudget in ms<input id="alle-zeit" value="8000" inputmode="numeric"></label><label>Startwert<input id="alle-seed" value="20261130" inputmode="numeric"></label></div>
+          <p class="field-note">Aufbau und anschließende EV-Auswertung kommen zum Lernbudget hinzu. Speichergrenzen stoppen das Lernen; sie werden im Ergebnis genannt. Es wird kein verkürztes Handende mit einer Equity-Heuristik bewertet.</p>
+        </details>
+        <button type="submit" class="primary" data-job>Alle verbleibenden Streets berechnen <span aria-hidden="true">→</span></button>
+        <div class="form-actions"><label class="file-button secondary">Modell laden<input id="alle-datei" type="file" accept=".json" hidden></label><button id="alle-export" type="button" class="text-button">Modell exportieren</button></div>
+      </form>
+      <div id="alle-ergebnis" class="panel result-panel" aria-live="polite"><div class="empty"><span class="empty-symbol" aria-hidden="true">♤</span><h2>Jeden Gegner einzeln berücksichtigen.</h2><p>Beispiel: Du sitzt mit 100 BB am Button. SB hat 400 BB, BB hat 10 BB. Die effektiven Stacks sind 100 BB gegen SB und 10 BB gegen BB.</p><p class="small">Lade das Beispiel oder gib dein eigenes abgeschlossenes Modell ein.</p></div></div>
     </div>
   </section>
 
@@ -110,13 +149,14 @@
     <div class="page-heading"><div><p class="eyebrow">SO FUNKTIONIERT DEIN LABOR</p><h1 id="titel-hilfe">Einfach anfangen. Grenzen verstehen.</h1><p class="lead">Alle Berechnungen laufen auf deinem Gerät. Es gibt keine Anmeldung, keine Datenübertragung und keine Laufzeitgebühren.</p></div></div>
     <div class="help-grid">
       <article class="panel"><h2>1. Handanalyse</h2><p>Trage eine abgeschlossene Hand ein. Für den betrachteten Zeitpunkt nimmst du nur die damals bekannten Boardkarten. Bei Preflop bleibt das Board leer.</p><p>Gegnerische Ranges sind deine Modellannahme. <code>random</code> umfasst alle möglichen Hände. Ein importierter Text zeigt zunächst das finale Board; kürze es für eine frühere Entscheidung.</p><p>Monte-Carlo zeigt ein konservatives 95-%-Intervall nach Hoeffding. Es berücksichtigt auch seltene, noch nicht beobachtete Ergebnisse und gilt für Potanteile bei Splits. Range-Annahmen bleiben eine eigene Unsicherheitsquelle.</p></article>
+      <article class="panel"><h2>Alle Setzrunden</h2><p>Preflop, Flop, Turn oder River mit eigener Position, Blinds, Antes und individuellen Stacks. Alle späteren Entscheidungen werden ausgespielt. Deine konkrete Hand wird aus deiner vollständigen Modellrange abgefragt.</p><p>Dieser neue Outcome-Sampling-Lerner ist experimentell: Lernbesuche und untrainierte Fortsetzungen sind sichtbar. EV-Intervalle messen nur Stichprobenfehler und sind kein GTO-Nachweis. Der separate River-Solver besitzt weiterhin seine eigene exakte Qualitätsprüfung.</p></article>
       <article class="panel"><h2>2. River-Solver</h2><p>Wähle 2–9 Spieler mit Ranges und Reststacks, mehrere Potprozente für Bets und Raises sowie Rake-Prozent und Cap. All-ins, kurze Raises, neue Sidepots und ungerufene Rückgaben werden regelbasiert verarbeitet. Bestehende Sidepots und River-Aktionen sind ergänzbar.</p><p>Die größte einseitige Verbesserung wird über alle gültigen privaten Kartenfälle gemessen. Für Multiway und variablen Rake gibt es keine allgemeine CFR-Konvergenzgarantie. Das gewählte Größenraster und Ressourcenlimits bleiben Modellgrenzen.</p></article>
       <article class="panel"><h2>3. Aktionshäufigkeit und EV</h2><p>Eine Bet-Häufigkeit von 60 % bedeutet: Die Strategie setzt diese Hand in 60 % der entsprechenden Situationen. Es bedeutet nicht 60 % Gewinnwahrscheinlichkeit.</p><p>Der Aktions-EV zeigt den erwarteten Ertrag gegenüber dem Aufgeben am gewählten Entscheidungspunkt. Root-EVs beziehen sich auf den Analyse-Einstieg. Frühere Einsätze sind bereits versunken. Beträge behalten die von dir gewählte Einheit.</p><p>Training bewertet den Abstand zum besten Aktions-EV der berechneten Durchschnittsstrategie. Kleine Unterschiede können aus der verbleibenden Solver-Näherung stammen.</p></article>
       <article class="panel"><h2>4. Turnier und ICM</h2><p>Gib die Stacks aller verbleibenden Spieler und die restlichen Auszahlungen ein. {{ICM_MAX}} Spieler sind die Obergrenze dieser Version. Es gibt keine automatische Schätzung anderer Tische.</p><p>ICM ist hier ein separater Rechner. River-Strategien enthalten weder ICM noch KO-, PKO- oder Mystery-Bounty-Bewertung.</p></article>
       <article class="panel"><h2>Karten und Ranges eingeben</h2><p><code>As</code> = Pik-Ass, <code>Kd</code> = Karo-König, <code>Qh</code> = Herz-Dame, <code>Tc</code> = Kreuz-Zehn. Auch Farbsymbole funktionieren.</p><p><code>AA</code> = alle Ass-Paare, <code>AKs</code> = gleiche Farbe, <code>KQo</code> = unterschiedliche Farben. <code>QQ+</code>, <code>AJs+</code> und Gewichte wie <code>AsKd:0.5</code> werden unterstützt. Überlappende Range-Einträge werden abgelehnt.</p></article>
       <article class="panel"><h2>Speichern und Importieren</h2><p>Turnierprofile und Trainingsstand liegen im Speicher dieses Browsers. Je nach Browser können lokale Dateien eingeschränkten Speicherzugriff haben. Die App meldet Speicherfehler.</p><p>Speichere vor einem Update oder Browserwechsel eine Sicherung deiner Profile und Trainingsstatistik. Das Laden einer Sicherung ersetzt diese gespeicherten Daten.</p><div class="form-actions"><button id="sicherung-export" class="secondary">Sicherung herunterladen</button><label class="file-button secondary">Sicherung laden<input id="sicherung-import" type="file" accept=".json" hidden></label></div><p>Exportiere Hände als JSON für eine dauerhafte Sicherung. Textimport unterstützt genau eine abgeschlossene PokerStars-ähnliche Hand mit eigenen Karten und SUMMARY-Abschnitt. Universelle Anbieterparser sind noch nicht enthalten.</p></article>
     </div>
-    <div class="panel coverage"><h2>Abdeckung dieser Version</h2><table><thead><tr><th>Bereich</th><th>Verfügbar</th></tr></thead><tbody><tr><td>Eigener Solver</td><td>2–9 Spieler am River, Größenraster, Raises, All-ins, Sidepots und Rake</td></tr><tr><td>Equity</td><td>Preflop bis River, 2 bis {{SPIELER_MAX}} Spieler gegen eingegebene Ranges</td></tr><tr><td>ICM</td><td>Exakte Preisgeldanteile für 2 bis {{ICM_MAX}} Spieler</td></tr><tr><td>Training</td><td>Erreichbare Entscheidungen deiner letzten River-Lösung</td></tr><tr><td>Handanalyse</td><td>Manuelle Eingabe, JSON und abgeschlossener PokerStars-ähnlicher Text</td></tr><tr><td>Weitere Solver-Abdeckung</td><td>Preflop-/Flop-/Turn-Solver und ICM-/Bounty-Strategien offen</td></tr></tbody></table></div>
+    <div class="panel coverage"><h2>Abdeckung dieser Version</h2><table><thead><tr><th>Bereich</th><th>Verfügbar</th></tr></thead><tbody><tr><td>Alle Setzrunden</td><td>Experimenteller Strategieentwurf für Preflop bis River, 2–9 Sitze, Positionen und individuelle Stacks; kein GTO-Nachweis</td></tr><tr><td>River-Referenzsolver</td><td>2–9 Spieler, Größenraster, Raises, All-ins, Sidepots, Rake und exakte einseitige Best Responses</td></tr><tr><td>Equity</td><td>Preflop bis River, 2 bis {{SPIELER_MAX}} Spieler gegen eingegebene Ranges</td></tr><tr><td>ICM</td><td>Exakte Preisgeldanteile für 2 bis {{ICM_MAX}} Spieler</td></tr><tr><td>Training</td><td>Erreichbare Entscheidungen deiner letzten River-Lösung</td></tr><tr><td>Handanalyse</td><td>Manuelle Eingabe, JSON und abgeschlossener PokerStars-ähnlicher Text</td></tr><tr><td>Weitere Solver-Abdeckung</td><td>Vollständige NLHE-Qualitätsmessung und ICM-/Bounty-Strategien offen</td></tr></tbody></table></div>
   </section>
   <footer>Dein Poker-Labor · {{VERSION}} <span>Berechnete Modelle. Sichtbare Annahmen.</span></footer>
 </main>
@@ -124,9 +164,12 @@
 <script id="app-config" type="application/json">{{KONFIG}}</script>
 <script id="worker-source" type="text/plain">{{KERN}}
 {{SPIEL}}
+{{MCCFR}}
+{{HOLDEM}}
 self.onmessage = ({ data }) => {
   try {
-    const fn = { equity: equityBerechnen, river: SPIEL.riverMultiwayLoesen, history: handverlaufLesen,
+    const fn = { equity: equityBerechnen, river: SPIEL.riverMultiwayLoesen, holdem: HOLDEM.holdemLoesen,
+      holdemPruefen: (x) => { HOLDEM.holdemPruefen(x); return { geprueft: true }; }, history: handverlaufLesen,
       icm: (x) => icmBerechnen(x.stacks, x.preise) }[data.art];
     if (!fn) throw new Error("Unbekannte Berechnung.");
     self.postMessage({ id: data.id, ok: true, ergebnis: fn(data.eingabe) });

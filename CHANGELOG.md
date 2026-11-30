@@ -3,6 +3,12 @@
 ## Unveröffentlicht
 
 ### Neu
+- Experimentelles eigenes Outcome-Sampling-MCCFR für Preflop, Flop, Turn und River mit vollständigen Fortsetzungen.
+- Positionen, Heads-up-Reihenfolge, Live-Blinds, BB-Option, Antes, gefoldete Sitze und individuelle effektive Stacks.
+- Eigene Modellrange und separate konkrete Hero-Hand, frische gemeinsame Deals und Runouts ohne Kartenleck.
+- Aktionsfrequenzen, Stichproben-EVs, konservative Samplingintervalle und sichtbare Angaben zu untrainierten Fortsetzungen; kein NLHE-GTO-Nachweis.
+- Geprüfter Import/Export vollständiger Hold'em-Modelle sowie synthetisches 100/400/10-BB-Beispiel.
+- Unabhängige Drei-Spieler-Update-Enumeration und Kuhn-Referenz gegen alle Pure Policies.
 - Mehrspieler-River-Solver mit variablen Bet-/Raisegrößen und All-ins.
 - Ganzzahlige Setzlogik mit spielerbezogener Wiedereröffnung, Sidepots, Rückgaben und Odd Chips.
 - Konfigurierbarer Rake mit Cap pro Hand, Rundung und Potverteilung.
@@ -19,10 +25,13 @@
 - Dokumentierter Git-, Versions- und Senior-Review-Prozess.
 
 ### Grenzen
-- Der erweiterte Solver umfasst den River mit gewähltem Größenraster und Ressourcenbudget. Frühere Setzrunden und Turnierstrategien sind noch nicht enthalten.
+- Der geprüfte River-Solver behält seine exakte Qualitätsmessung. Der neue Alle-Streets-Lerner bietet eine Näherung ohne vollständige NLHE-Best-Response-Prüfung. Nicht vollständig gedeckte Einzelantes sowie Turnier-/Bounty-Strategien fehlen weiterhin.
 - ICM ist ein separater Rechner ohne Bountys.
 
 ### Behoben
+- Gemeinsame Kartenkonflikte und unmögliche konkrete Hero-Hände werden vor Übernahme eines Hold'em-Modells abgelehnt.
+- Heads-up-Odd-Chips beginnen auch im neuen Street-Modell links vom Button.
+- Einziger zahlungsfähiger Spieler muss gegen untervolle All-in-Blinds keine ungedeckten Zusatzchips setzen.
 - Reproduzierbarer HTML-Build bleibt bei Windows-Zeilenenden identisch.
 - Überholte asynchrone Dateiimporte werden verworfen.
 - Navigation über das Markenlogo aktualisiert den sichtbaren Bereich.
