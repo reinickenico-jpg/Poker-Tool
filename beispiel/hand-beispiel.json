@@ -1,0 +1,13 @@
+{
+  "schema": "poker-labor/hand/1",
+  "abgeschlossen": true,
+  "hero": "As Ah",
+  "board": "",
+  "gegner": [
+    "KsKh"
+  ],
+  "samples": 5000,
+  "seed": 20261130,
+  "pot": 10,
+  "call": 5
+}

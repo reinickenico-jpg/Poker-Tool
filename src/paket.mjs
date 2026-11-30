@@ -1,0 +1,20 @@
+/** Reine Paketfunktion; alle Quelldateien kommen vom Aufrufer. */
+export function paketBauen({ vorlage, kern, app, stil, version, regeln }) {
+  if (!/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(version)) throw new Error("VERSION ist ungültig.");
+  const scriptSicher = (text) => text.replace(/<\/script/gi, "<\\/script");
+  const werte = {
+    VERSION: version,
+    STIL: stil.replace(/<\/style/gi, "<\\/style"),
+    KERN: scriptSicher(kern.replace(/^export /gm, "")),
+    APP: scriptSicher(app),
+    KONFIG: JSON.stringify({ version, regeln }).replaceAll("<", "\\u003c"),
+    RIVER_MAX: String(regeln.riverKombosMax),
+    ZEIT_SEKUNDEN: String(regeln.laufzeitStandardMs / 1000),
+    ICM_MAX: String(regeln.icmSpielerMax),
+    SPIELER_MAX: String(regeln.spielerMax)
+  };
+  let html = vorlage;
+  for (const [key, wert] of Object.entries(werte)) html = html.replaceAll("{{" + key + "}}", () => wert);
+  if (/\{\{[A-Z_]+\}\}/.test(html)) throw new Error("Nicht ersetzter Platzhalter im HTML-Paket.");
+  return html;
+}

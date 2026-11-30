@@ -1,0 +1,8 @@
+PokerStars Hand #123: Hold'em No Limit ($0.02/$0.05 USD)
+Table 'Synthetisches Beispiel' 6-max Seat #1 is the button
+Dealt to Hero [Kc Qd]
+*** FLOP *** [2c 4d 7h]
+*** TURN *** [2c 4d 7h] [9s]
+*** RIVER *** [2c 4d 7h 9s] [Tc]
+*** SUMMARY ***
+Board [2c 4d 7h 9s Tc]

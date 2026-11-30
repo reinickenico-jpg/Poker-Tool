@@ -1,0 +1,18 @@
+# Änderungen
+
+## Unveröffentlicht
+
+### Neu
+- Offline-Anwendung als einzelne HTML-Datei für Windows-Browser.
+- Eigener Full-tree-CFR-Solver für ein begrenztes Heads-up-River-Spiel mit exakter Best-Response-Prüfung.
+- Eigenständige Kartenbewertung und gewichtete Equity für Preflop bis River, einschließlich Multiway-Splits.
+- Exaktes ICM für 2–12 Spieler.
+- Training aus selbst berechneten Strategien.
+- Import abgeschlossener Hände als JSON oder PokerStars-ähnlicher Text.
+- Lokale Turnierprofile, Trainingsstatistik, Sicherung und Wiederherstellung.
+- Fachtests, vollständige Fünf-Karten-Prüfung, reproduzierbarer Build und Browserprüfungen.
+- Dokumentierter Git-, Versions- und Senior-Review-Prozess.
+
+### Grenzen
+- Der Solver umfasst eine feste Betgröße ohne Raises oder Rake. Frühere Setzrunden, Multiway-Strategien und Turnierstrategien sind noch nicht enthalten.
+- ICM ist ein separater Rechner ohne Bountys.

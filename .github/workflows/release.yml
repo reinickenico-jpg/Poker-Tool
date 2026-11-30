@@ -1,0 +1,36 @@
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  paket:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+      - name: Tag gegen VERSION prüfen
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node -e "const fs=require('node:fs'); const v=fs.readFileSync('VERSION','utf8').trim(); if(process.env.RELEASE_TAG !== 'v'+v) throw Error('Tag und VERSION stimmen nicht überein'); fs.appendFileSync(process.env.GITHUB_ENV,'RELEASE_VERSION='+v+'\n')"
+      - run: npm run check
+      - run: npm test
+      - run: npm run build:check
+      - run: npm run build
+      - name: Windows-Paket erstellen
+        shell: pwsh
+        run: Compress-Archive -Path dist\* -DestinationPath "Poker-Labor-$env:RELEASE_VERSION-windows.zip"
+      - name: Geprüftes Paket veröffentlichen
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$env:RELEASE_TAG" "Poker-Labor-$env:RELEASE_VERSION-windows.zip" --verify-tag --title "Poker-Labor $env:RELEASE_VERSION" --notes-file CHANGELOG.md
