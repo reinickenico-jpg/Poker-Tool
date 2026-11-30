@@ -14,7 +14,7 @@
   };
   let worker = null, auftrag = 0, aktiveForm = null, letzteLoesung = null, solverEingaben = null;
   let icmProfil = null, quiz = null, gespeichertWarnung = false;
-  let handImportGeneration = 0, sicherungGeneration = 0;
+  let handImportGeneration = 0, sicherungGeneration = 0, solverImportGeneration = 0;
   const statistikKey = "training", profileKey = "turniere";
   const speicherKey = "poker-labor.daten.v1";
 
@@ -126,6 +126,7 @@
       leer("analyse-ergebnis", "Eingaben geändert.", "Berechne die Hand mit den aktuellen Angaben erneut.");
     }
     if (form === "solver-form") {
+      solverImportGeneration++;
       letzteLoesung = null; solverEingaben = null; quiz = null;
       leer("solver-ergebnis", "Spielmodell geändert.", "Berechne die Strategie für diese Angaben erneut.");
       leer("training-frage", "Trainingsgrundlage geändert.", "Berechne zuerst eine neue River-Strategie.");
@@ -250,25 +251,85 @@
     catch (fehler) { melden(fehler.message, true); }
   });
 
-  function solverBeispiel() {
-    invalidieren("solver-form");
-    $("river-board").value = "Ah 7d 4c 2s 9h";
-    $("oop").value = "AsKd,AcQc,KsQd,8c6c"; $("ip").value = "AdJc,KcQh,8d6d,9s9d";
-    $("river-pot").value = "10"; $("river-bet").value = "5"; $("river-stack").value = "20";
-    $("iterationen").value = "5000"; $("toleranz").value = "0.002";
+  const standardSpieler = [
+    { range: "AsKd,AcQc", stack: 5 }, { range: "AdJc,KcQh", stack: 6 }, { range: "8d6d,9s9d", stack: 6 },
+    { range: "JsTs", stack: 6 }, { range: "KhQd", stack: 6 }, { range: "JdTd", stack: 6 },
+    { range: "8s7s", stack: 6 }, { range: "6h5h", stack: 6 }, { range: "5c3c", stack: 6 }
+  ];
+  const rangeId = (i) => i === 0 ? "oop" : i === 1 ? "ip" : "range-" + i;
+  function spielerZeilen(anzahl, daten) {
+    const behalten = daten || Array.from({ length: anzahl }, (_, i) => ({
+      range: $(rangeId(i))?.value ?? standardSpieler[i].range,
+      stack: $("stack-" + i)?.value ?? standardSpieler[i].stack
+    }));
+    const box = $("solver-spieler"); box.replaceChildren();
+    for (let i = 0; i < anzahl; i++) {
+      const zeile = el("div", undefined, "fields spieler-zeile");
+      const label = el("label", "Range S" + (i + 1)), range = el("input");
+      range.id = rangeId(i); range.value = behalten[i]?.range ?? standardSpieler[i].range;
+      range.spellcheck = false; range.required = true; label.append(range);
+      const stackLabel = el("label", "Reststack S" + (i + 1)), stack = el("input");
+      stack.id = "stack-" + i; stack.value = String(behalten[i]?.stack ?? standardSpieler[i].stack);
+      stack.inputMode = "decimal"; stack.required = true; stackLabel.append(stack);
+      zeile.append(label, stackLabel); box.append(zeile);
+    }
+  }
+  $("spielerzahl").addEventListener("change", () => spielerZeilen(Number($("spielerzahl").value)));
+
+  function potAnteile(id) {
+    const teile = $(id).value.trim().split(/[;\s]+/).filter(Boolean);
+    const werte = teile.map((x) => Number(x.replace(",", ".")) / 100);
+    if (!werte.length || werte.length > 5 || werte.some((x) => !Number.isFinite(x) || x <= 0))
+      throw new Error("Ein bis fünf positive Potprozente mit Leerzeichen trennen.");
+    return werte;
+  }
+  function solverEingabeLesen() {
+    const n = nummer("spielerzahl", 2);
+    const spieler = Array.from({ length: n }, (_, i) => ({ range: $(rangeId(i)).value.trim(), stack: nummer("stack-" + i) }));
+    const pot = nummer("river-pot", 0.01);
+    let toepfe;
+    if ($("sidepots").value.trim()) {
+      const side = JSON.parse($("sidepots").value);
+      if (!Array.isArray(side) || side.length >= n) throw new Error("Sidepots als Liste mit Betrag und Spielernummern eingeben.");
+      toepfe = [{ betrag: pot, berechtigt: Array.from({ length: n }, (_, i) => i) }, ...side.map((p) => {
+        if (!p || !Array.isArray(p.spieler)) throw new Error("Sidepot benötigt betrag und spieler.");
+        return { betrag: p.betrag, berechtigt: p.spieler.map((i) => i - 1) };
+      })];
+    }
+    return {
+      board: $("river-board").value.trim(), spieler, pot, toepfe, einheit: nummer("chip-einheit", 0.000001),
+      minBet: nummer("min-bet", 0.000001), betGroessen: potAnteile("bet-groessen"), raiseGroessen: potAnteile("raise-groessen"),
+      minImmer: $("minimum-zusaetzlich").checked, allIn: $("allin-zusaetzlich").checked, raises: true,
+      rake: { prozent: nummer("rake-prozent"), cap: $("rake-cap").value.trim() ? nummer("rake-cap") : null,
+        rundung: $("rake-rundung").value, verteilung: $("rake-verteilung").value },
+      historie: $("river-historie").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+      iterationen: nummer("iterationen", 100), toleranz: nummer("toleranz"),
+      zeitlimitMs: nummer("solver-zeit", 100), seed: nummer("solver-seed"),
+      chanceModus: "exakt", waehrung: $("solver-waehrung").value
+    };
   }
 
-  $("solver-beispiel").addEventListener("click", () => { solverBeispiel(); melden("Synthetisches River-Beispiel geladen. Alle Strategiezahlen werden neu berechnet."); });
-
+  function solverBeispiel() {
+    invalidieren("solver-form");
+    $("spielerzahl").value = "3"; spielerZeilen(3, standardSpieler);
+    $("river-board").value = "Ah 7d 4c 2s 9h";
+    $("river-pot").value = "6"; $("min-bet").value = "1"; $("chip-einheit").value = "0.01";
+    $("bet-groessen").value = "50 100"; $("raise-groessen").value = "50 100";
+    $("rake-prozent").value = "5"; $("rake-cap").value = "1";
+    $("rake-rundung").value = "ab"; $("rake-verteilung").value = "hauptpot";
+    $("minimum-zusaetzlich").checked = false; $("allin-zusaetzlich").checked = true;
+    $("sidepots").value = ""; $("river-historie").value = ""; $("solver-seed").value = "20261130";
+    $("iterationen").value = "100000"; $("toleranz").value = "0.002"; $("solver-zeit").value = String(LIMITS.laufzeitStandardMs); $("solver-waehrung").value = "BB";
+  }
+  $("solver-beispiel").addEventListener("click", () => {
+    solverBeispiel(); melden("Drei-Spieler-Beispiel mit frei gewählten Rake-Werten geladen. Strategien werden neu berechnet.");
+  });
   function riverStart(training = false) {
     try {
       invalidieren("solver-form");
-      const input = { board: $("river-board").value, oop: $("oop").value, ip: $("ip").value,
-        pot: nummer("river-pot", 0.01), bet: nummer("river-bet", 0.01), stack: nummer("river-stack", 0.01),
-        iterationen: nummer("iterationen", 100), toleranz: nummer("toleranz"), zeitlimitMs: LIMITS.laufzeitStandardMs };
-      rechnen("river", input, "solver-form", "Der eigene River-Solver lernt und prüft seine Strategie …", (r) => {
-        letzteLoesung = r; solverEingaben = input;
-        solverZeigen(r); quizNaechstes();
+      const input = solverEingabeLesen();
+      rechnen("river", input, "solver-form", "Multiway-Strategien werden gelernt, danach Gegenstrategien geprüft …", (r) => {
+        letzteLoesung = r; solverEingaben = input; solverZeigen(r); quizNaechstes();
         if (training) zeigeTab("training");
       });
     } catch (fehler) { melden(fehler.message, true); }
@@ -277,36 +338,116 @@
 
   function solverZeigen(r) {
     const box = $("solver-ergebnis"); box.replaceChildren();
-    box.append(titelZeile("Berechnete Durchschnittsstrategie", r.zielErreicht ? "Qualitätsziel erreicht" : "Ziel noch offen"));
+    box.append(titelZeile("Berechnete Mehrspielerstrategie", r.zielErreicht ? "Abweichungsziel erreicht" : "Ziel noch offen"));
     box.append(kartenZeigen(solverEingaben.board));
-    box.append(statistikBlock([["Ausnutzbarkeit / Pot", prozent(r.exploitabilityPot, 3)], ["Iterationen", format(r.iterationen, 0)],
-      ["Rechenzeit", format(r.laufzeitMs / 1000, 2) + " s"], ["Gültige Handpaare", format(r.kombinationsPaare, 0)]]));
-    const label = el("label", "Entscheidung im Spielbaum"), auswahl = el("select");
-    auswahl.id = "knoten-auswahl";
-    r.knoten.forEach((knoten, i) => { const option = el("option", knoten.name); option.value = String(i); auswahl.append(option); });
+    box.append(statistikBlock([
+      ["Max. einseitige Verbesserung / Pot", prozent(r.maxVerbesserungPot, 3)], ["Iterationen", format(r.iterationen, 0)],
+      ["Rechenzeit", format(r.laufzeitMs / 1000, 2) + " s"], ["Spieler / private Kartenfälle", r.spieler + " / " + format(r.szenarien, 0)],
+      ["Spielbaumknoten", format(r.knotenAnzahl, 0)], ["Erwarteter Rake", format(r.erwarteterRake, 3) + " " + solverEingaben.waehrung]
+    ]));
+    const rootTabelle = el("table"), kopf = el("thead"), kopfZeile = el("tr");
+    ["Spieler", "Root-EV", "Beste Gegenstrategie", "Verbesserung"].forEach((x) => kopfZeile.append(el("th", x)));
+    kopf.append(kopfZeile); rootTabelle.append(kopf);
+    const koerper = el("tbody");
+    r.rootEV.forEach((ev, i) => {
+      const tr = el("tr"); ["S" + (i + 1), format(ev, 3), format(r.besteEV[i], 3), format(r.verbesserungen[i], 3)].forEach((x) => tr.append(el("td", x)));
+      koerper.append(tr);
+    });
+    rootTabelle.append(koerper); const rootScroll = el("div", undefined, "table-scroll"); rootScroll.id = "root-ev"; rootScroll.append(rootTabelle); box.append(rootScroll);
+    if (!r.knoten.length) {
+      box.append(el("p", "Die Setzrunde ist bereits abgeschlossen. Angezeigt wird die Abrechnung; es gibt keine weitere Entscheidung.", "result-note"));
+      return;
+    }
+    const label = el("label", "Entscheidung im Spielbaum"), auswahl = el("select"); auswahl.id = "knoten-auswahl";
+    r.knoten.forEach((k, i) => { const option = el("option", k.name); option.value = String(i); auswahl.append(option); });
     label.append(auswahl); box.append(label);
-    const tabelle = el("div", undefined, "table-scroll"); box.append(tabelle);
+    const tabelle = el("div", undefined, "table-scroll"); tabelle.id = "strategie-tabelle"; box.append(tabelle);
     function tabelleZeigen(index) {
       const knoten = r.knoten[index], table = el("table"), head = el("thead"), row = el("tr");
-      ["Hand", knoten.aktionen[0], knoten.aktionen[1], "EV " + knoten.aktionen[0], "EV " + knoten.aktionen[1]].forEach((x) => row.append(el("th", x)));
-      head.append(row); table.append(head);
-      const body = el("tbody");
+      ["Hand", ...knoten.aktionen, ...knoten.aktionen.map((a) => "EV " + a)].forEach((x) => row.append(el("th", x)));
+      head.append(row); table.append(head); const body = el("tbody");
       knoten.haende.forEach((hand) => {
         const tr = el("tr"); tr.append(el("td", hand.hand));
         for (const p of hand.haeufigkeiten) {
           const td = el("td"), feld = el("div", undefined, "freq"), balken = el("div", undefined, "freqbar"), anteil = el("span");
-          anteil.style.width = (p * 100) + "%"; balken.append(anteil);
-          feld.append(balken, el("span", hand.erreichbar ? prozent(p) : "unerreicht")); td.append(feld); tr.append(td);
+          anteil.style.width = hand.trainiert && hand.erreichbar ? (p * 100) + "%" : "0%"; balken.append(anteil);
+          const text = !hand.trainiert ? "untrainiert" : hand.erreichbar ? prozent(p) : "unerreicht";
+          feld.append(balken, el("span", text)); td.append(feld); tr.append(td);
         }
-        hand.ev.forEach((ev) => tr.append(el("td", ev === null ? "—" : format(ev, 3))));
-        body.append(tr);
+        hand.ev.forEach((ev) => tr.append(el("td", ev === null ? "—" : format(ev, 3)))); body.append(tr);
       });
       table.append(body); tabelle.replaceChildren(table);
     }
     auswahl.addEventListener("change", () => tabelleZeigen(Number(auswahl.value))); tabelleZeigen(0);
-    box.append(el("p", "EV in deiner Eingabeeinheit, relativ zum Aufgeben des bestehenden Pots. Ausnutzbarkeit = mittlere Best-Response-Verbesserung. Das Qualitätsziel ist keine Prozentangabe zur Zuverlässigkeit.", "result-note"));
-    if (!r.zielErreicht) box.append(el("p", "Iterationengrenze oder Zeitbudget erreicht. Die Näherung hat das gewählte Qualitätsziel noch nicht erreicht.", "small"));
+    box.append(el("p", "Aktions-EV in " + solverEingaben.waehrung + ", relativ zum Aufgeben am gewählten Entscheidungspunkt. Root-EVs beziehen sich auf den Analyse-Einstieg. Die Qualität ist die größte Verbesserung eines einzelnen Spielers gegen festgehaltene Gegnerstrategien.", "result-note"));
+    box.append(el("p", r.kartenModus + ". Das Größenraster ist eine Modellierung; Multiway und Rake besitzen keine allgemeine CFR-Konvergenzgarantie.", "small"));
+    if (r.angezeigteEntscheidungen < r.entscheidungen)
+      box.append(el("p", "Anzeige: " + r.angezeigteEntscheidungen + " von " + r.entscheidungen + " Entscheidungen, bevorzugt nahe dem Einstieg. Training nutzt diese Auswahl. Der komplette Baum wird berechnet und geprüft.", "small"));
+    if (!r.zielErreicht) box.append(el("p", "Das Abweichungsziel wurde noch nicht erreicht. Die angezeigte Gegenstrategie-Verbesserung beschreibt den verbleibenden Fehler im Modell.", "small"));
   }
+
+  $("solver-export").addEventListener("click", () => {
+    try { herunterladen("Poker-Labor-River.json", { schema: "poker-labor/river/1", abgeschlossen: true, version: VERSION, modell: solverEingabeLesen() }); }
+    catch (fehler) { melden(fehler.message, true); }
+  });
+  $("solver-datei").addEventListener("change", async (event) => {
+    const file = event.target.files[0]; if (!file) return;
+    const generation = ++solverImportGeneration; event.target.value = "";
+    try {
+      if (file.size > LIMITS.dateiMaxBytes) throw new Error("Die Modelldatei darf höchstens 200 KB groß sein.");
+      const text = await file.text(); if (generation !== solverImportGeneration) return;
+      const daten = JSON.parse(text), m = daten?.modell;
+      if (daten?.schema !== "poker-labor/river/1" || daten.abgeschlossen !== true || !m
+        || !Array.isArray(m.spieler) || m.spieler.length < 2 || m.spieler.length > 9
+        || m.spieler.some((s) => !s || typeof s.range !== "string" || s.range.length > 20000 || !Number.isFinite(s.stack) || s.stack < 0)
+        || typeof m.board !== "string" || !Array.isArray(m.betGroessen) || !Array.isArray(m.raiseGroessen)
+        || !Array.isArray(m.historie) || m.historie.length > LIMITS.multiwayTiefeMax || m.historie.some((s) => typeof s !== "string")
+        || !m.rake || !["ab","naechste","auf"].includes(m.rake.rundung) || !["hauptpot","proportional"].includes(m.rake.verteilung))
+        throw new Error("Ungültiges River-Modell.");
+      const n = m.spieler.length;
+      if ((m.chanceModus !== undefined && m.chanceModus !== "exakt")
+        || (m.raises !== undefined && m.raises !== true)
+        || (m.trainingModus !== undefined && m.trainingModus !== "sampling")
+        || (m.oddStart !== undefined && m.oddStart !== 0)
+        || typeof m.minImmer !== "boolean" || typeof m.allIn !== "boolean")
+        throw new Error("Dieses River-Modell verwendet Optionen, die die Oberfläche nicht unverändert übernehmen kann.");
+      if (m.toepfe && (!Array.isArray(m.toepfe) || m.toepfe.length < 1 || m.toepfe.length > n
+        || m.toepfe.some((p) => !p || !Number.isFinite(p.betrag) || !Array.isArray(p.berechtigt)
+          || p.berechtigt.some((i) => !Number.isInteger(i) || i < 0 || i >= n))))
+        throw new Error("Ungültige bestehende Pots.");
+      if (m.toepfe && (m.toepfe[0].betrag !== m.pot || m.toepfe[0].berechtigt.length !== n
+        || !Array.from({length:n},(_,i)=>i).every(i=>m.toepfe[0].berechtigt.includes(i))))
+        throw new Error("Die Modelldatei muss mit dem Hauptpot für alle Spieler beginnen.");
+      if (m.rake.cap !== null && (!Number.isFinite(m.rake.cap) || m.rake.cap < 0))
+        throw new Error("Ungültiger Rake-Cap.");
+      if (!Number.isInteger(m.seed ?? 20261130) || (m.seed ?? 20261130) < 0 || (m.seed ?? 20261130) > 4294967295)
+        throw new Error("Ungültiger Startwert.");
+      if (m.iterationen !== undefined && (!Number.isInteger(m.iterationen) || m.iterationen < 100 || m.iterationen > LIMITS.multiwayIterationenMax))
+        throw new Error("Ungültige Iterationengrenze.");
+      if (m.toleranz !== undefined && (!Number.isFinite(m.toleranz) || m.toleranz < 0 || m.toleranz > 0.1))
+        throw new Error("Ungültiges Abweichungsziel.");
+      if (m.zeitlimitMs !== undefined && (!Number.isFinite(m.zeitlimitMs) || m.zeitlimitMs < 100 || m.zeitlimitMs > LIMITS.laufzeitMaxMs))
+        throw new Error("Ungültiges Lernbudget.");
+      const nummern = [m.pot,m.minBet,m.einheit,m.rake.prozent,...m.betGroessen,...m.raiseGroessen];
+      if (nummern.some((x) => !Number.isFinite(x) || x < 0) || m.pot <= 0 || m.minBet <= 0 || m.einheit <= 0 || m.betGroessen.length < 1 || m.raiseGroessen.length < 1 || m.betGroessen.length > 5 || m.raiseGroessen.length > 5)
+        throw new Error("Ungültige Zahlen im River-Modell.");
+      invalidieren("solver-form"); $("spielerzahl").value = String(n); spielerZeilen(n,m.spieler);
+      $("river-board").value=m.board; $("river-pot").value=String(m.pot); $("min-bet").value=String(m.minBet);
+      $("chip-einheit").value=String(m.einheit); $("bet-groessen").value=m.betGroessen.map(x=>x*100).join(" ");
+      $("raise-groessen").value=m.raiseGroessen.map(x=>x*100).join(" "); $("minimum-zusaetzlich").checked=!!m.minImmer;
+      $("allin-zusaetzlich").checked=m.allIn!==false; $("rake-prozent").value=String(m.rake.prozent);
+      $("rake-cap").value=m.rake.cap===null?"":String(m.rake.cap); $("rake-rundung").value=m.rake.rundung; $("rake-verteilung").value=m.rake.verteilung;
+      $("sidepots").value=m.toepfe?.length>1?JSON.stringify(m.toepfe.slice(1).map(p=>({betrag:p.betrag,spieler:p.berechtigt.map(i=>i+1)}))):"";
+      $("river-historie").value=m.historie.join("\n"); $("solver-seed").value=String(m.seed??20261130);
+      $("solver-waehrung").value=["BB","€","$","Chips"].includes(m.waehrung)?m.waehrung:"BB";
+      for (const [id,wert] of [["iterationen",m.iterationen??100000],["toleranz",m.toleranz??0.002]]) {
+        if (![...$(id).options].some(o=>o.value===String(wert))) { const o=el("option",id==="iterationen"?String(wert):prozent(wert));o.value=String(wert);$(id).append(o); }
+        $(id).value=String(wert);
+      }
+      $("solver-zeit").value=String(m.zeitlimitMs??LIMITS.laufzeitStandardMs);
+      zeigeTab("solver"); melden("River-Modell geladen. Prüfe Ranges, Stacks, Größen und Rake vor der Berechnung.");
+    } catch (fehler) { if (generation===solverImportGeneration) melden(fehler.message,true); }
+  });
 
   function statistikZeigen() {
     $("training-anzahl").textContent = format(statistik.anzahl, 0);
@@ -317,15 +458,15 @@
     if (!letzteLoesung) return;
     const kandidaten = [];
     letzteLoesung.knoten.forEach((knoten) => knoten.haende.forEach((hand) => {
-      if (hand.erreichbar && hand.ev.every(Number.isFinite)) kandidaten.push({ knoten, hand });
+      if (knoten.aktionen.length >= 2 && hand.erreichbar && hand.trainiert !== false && hand.ev.every(Number.isFinite)) kandidaten.push({ knoten, hand });
     }));
-    if (!kandidaten.length) return;
+    if (!kandidaten.length) { leer("training-frage", "Keine trainierbare Entscheidung.", "Die Runde ist abgeschlossen oder diese Entscheidungen wurden noch nicht trainiert."); return; }
     const gewaehlt = kandidaten[Math.floor(Math.random() * kandidaten.length)];
     quiz = { ...gewaehlt, beantwortet: false };
     const box = $("training-frage"); box.replaceChildren();
     box.append(titelZeile("Was würdest du tun?", quiz.knoten.name), kartenZeigen(solverEingaben.board));
     box.append(el("p", "Deine Hand", "stat-label"), kartenZeigen(quiz.hand.hand));
-    box.append(el("p", "Pot: " + format(letzteLoesung.pot) + " · Betgröße: " + format(letzteLoesung.bet), "small"));
+    box.append(el("p", "Analyse-Pot: " + format(letzteLoesung.pot) + " " + (solverEingaben.waehrung || "") + " · Spieler: " + letzteLoesung.spieler, "small"));
     const antworten = el("div", undefined, "answers"), feedback = el("div"); feedback.id = "training-feedback";
     quiz.knoten.aktionen.forEach((aktion, index) => {
       const button = el("button", aktion, "answer"); button.dataset.antwort = String(index);
@@ -345,7 +486,7 @@
     feedback.className = "feedback";
     feedback.append(el("strong", "Deine Aktion: " + quiz.knoten.aktionen[index]));
     feedback.append(el("p", "Modellhäufigkeit: " + prozent(quiz.hand.haeufigkeiten[index]) + " · Aktions-EV: " + format(ev, 3)));
-    feedback.append(el("p", "Abstand zum höheren Aktions-EV: " + format(verlust, 3) + " (" + prozent(verlust / letzteLoesung.pot, 3) + " des Pots)."));
+    feedback.append(el("p", "Abstand zum besten Aktions-EV: " + format(verlust, 3) + " (" + prozent(verlust / letzteLoesung.pot, 3) + " des Pots)."));
     feedback.append(el("p", "Die berechnete Strategie ist eine Näherung. Bei gemischten Strategien liegen die Aktionswerte meist nahe beieinander."));
   }
 
@@ -450,5 +591,5 @@
   });
 
   window.addEventListener("beforeunload", () => { if (worker) worker.terminate(); });
-  statistikZeigen(); profileZeigen(); zeigeTab(location.hash.slice(1) || "analyse");
+  spielerZeilen(3, standardSpieler); statistikZeigen(); profileZeigen(); zeigeTab(location.hash.slice(1) || "analyse");
 })();

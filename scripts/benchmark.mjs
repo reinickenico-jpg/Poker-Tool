@@ -1,6 +1,7 @@
 import { performance } from "node:perf_hooks";
 import { riverLoesen, equityBerechnen, icmBerechnen } from "../src/kern.mjs";
 import os from "node:os";
+import { riverMultiwayLoesen } from "../src/spiel.mjs";
 const daten = { runtime: process.version, os: process.platform, cpu: os.cpus()[0]?.model, messungen: [] };
 function messen(name, fn) {
   const start = performance.now(), result = fn();
@@ -13,5 +14,10 @@ messen("River: 4 x 4 Kombinationen", () => {
 });
 messen("Equity: AA gegen KK, 20.000 Samples", () => equityBerechnen({ hero: "AsAh", gegner: ["KsKh"], samples: 20000, seed: 12 }));
 messen("ICM: 12 Spieler", () => icmBerechnen(Array.from({ length: 12 }, (_, i) => 12000 - i * 500), [50, 30, 20, 10]));
+messen("Multiway-River: 3 Spieler, 2 Größen, Raises und Rake", () => {
+  const r=riverMultiwayLoesen({board:"Ah7d4c2s9h",spieler:[{range:"AsKd,AcQc",stack:5},{range:"AdJc,KcQh",stack:6},{range:"8d6d,9s9d",stack:6}],
+    pot:6,einheit:.01,minBet:1,betGroessen:[.5,1],raiseGroessen:[.5,1],minImmer:false,rake:{prozent:5,cap:1},iterationen:100000});
+  return {iterationen:r.iterationen,maxVerbesserungPot:r.maxVerbesserungPot,erwarteterRake:r.erwarteterRake,knoten:r.knotenAnzahl};
+});
 daten.peakRssBytes = process.resourceUsage().maxRSS * (process.platform === "darwin" ? 1 : 1024);
 console.log(JSON.stringify(daten, null, 2));

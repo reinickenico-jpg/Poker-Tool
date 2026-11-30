@@ -1,0 +1,28 @@
+{
+  "schema": "poker-labor/river/1",
+  "abgeschlossen": true,
+  "modell": {
+    "board": "Ah 7d 4c 2s 9h",
+    "spieler": [
+      { "range": "AsKd,AcQc", "stack": 5 },
+      { "range": "AdJc,KcQh", "stack": 6 },
+      { "range": "8d6d,9s9d", "stack": 6 }
+    ],
+    "pot": 6,
+    "einheit": 0.01,
+    "minBet": 1,
+    "betGroessen": [0.5, 1],
+    "raiseGroessen": [0.5, 1],
+    "minImmer": false,
+    "allIn": true,
+    "raises": true,
+    "rake": { "prozent": 5, "cap": 1, "rundung": "ab", "verteilung": "hauptpot" },
+    "historie": [],
+    "iterationen": 100000,
+    "toleranz": 0.002,
+    "zeitlimitMs": 8000,
+    "seed": 20261130,
+    "chanceModus": "exakt",
+    "waehrung": "BB"
+  }
+}

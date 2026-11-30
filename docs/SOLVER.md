@@ -1,80 +1,100 @@
-# Mathematischer Kern
+# Erweiterter mathematischer River-Kern
 
-## River-Spiel
+## Abdeckung und Eingaben
 
-Zwei gewichtete private Ranges, fünf gemeinsame Karten, bestehender Pot P und feste Bet B. Gegenseitige Kartenkonflikte werden entfernt. Für gültige private Handpaare gilt die Chance-Verteilung proportional zum Produkt der Range-Gewichte, anschließend gemeinsam normalisiert. Zur numerischen Stabilität werden gültige gemeinsame Gewichte im Log-Raum gebildet und relativ zum größten gültigen gemeinsamen Log-Gewicht normalisiert. Das erhält auch sehr kleine, durch Blocker bedingte Handpaare. Monte-Carlo skaliert jede einzelne Range vor der Zufallsziehung relativ zu ihrem größten Gewicht.
+src/spiel.mjs entwickelt das River-Spiel für 2–9 Spieler. Fünf Boardkarten, gewichtete private Ranges, variable Reststacks, bestehende Pots, diskrete Bet-/Raisegrößen und Rake bilden das Modell. Alle Chips werden intern ganzzahlig dargestellt. Die erlaubte Chipeinheit ist ausdrücklich Teil der Eingabe.
 
-Vier Informationsmengen pro zugehöriger privater Hand:
-1. OOP am Anfang: Check / Bet.
-2. IP nach Check: Check / Bet.
-3. IP gegen Bet: Fold / Call.
-4. OOP nach Check / Bet: Fold / Call.
+Die Spieler stehen im Uhrzeigersinn ab dem ersten Sitz links vom Button. Stack 0 bedeutet vor dem River all-in. Bereits bestehende Sidepots benötigen geschachtelte Berechtigungsmengen. Alle nicht all-in befindlichen Spieler müssen an allen bestehenden Pots beteiligt sein.
 
-Keine Raises, keine weiteren Karten, keine Rake und keine Turnierauszahlungen. Der Reststack begrenzt die zulässige Bet; weitere Stackhöhe verändert diesen Spielbaum nicht.
+Eine feste River-Historie kann legale Beträge außerhalb des Zukunftsrasters enthalten. Die Startbeträge liegen vor dieser Historie; Ranges sind als auf den Analyse-Einstieg bedingte Annahmen einzugeben.
 
-## Eigene CFR-Implementierung
+## Setzlogik und Potabrechnung
 
-In jedem Durchlauf wird zunächst das aktuelle Regret-Matching-Profil vollständig eingefroren. Alle gültigen privaten Handpaare und der gesamte kleine Spielbaum werden traversiert. Regret-Updates verwenden Chance- und gegnerische Erreichungswahrscheinlichkeiten; eigene Erreichung wird dabei ausgeschlossen.
+Ein Spieler kann nur bei offenem Einsatz folden oder callen. Eine Erhöhung setzt eigenes Raise-Recht und einen anderen noch zahlungsfähigen Gegner voraus. Die Mindest-Raisegröße bleibt bei kurzen All-ins unverändert. Für die Wiedereröffnung wird pro Spieler die aktuelle Gesamthöhe mit der Höhe seiner letzten eigenen Aktion verglichen. Auch ein vorheriger Check wird berücksichtigt.
 
-Die Durchschnittsstrategie wird mit der eigenen Erreichungswahrscheinlichkeit gewichtet. Besonders die zweite OOP-Entscheidung benötigt den eigenen vorherigen Check-Anteil. Aktualisierung und Mittelung verwenden dasselbe eingefrorene Profil.
+Es gibt keine strategische Raise-Obergrenze. Ressourcenüberschreitungen brechen den vollständigen Baumaufbau ab, statt Aktionen oder Fortsetzungen still zu entfernen.
 
-Das Verfahren wurde eigenständig implementiert. Es wird kein fremder Solver aufgerufen.
+Terminale River-Beiträge werden in Stufen zerlegt. Einzelne nicht gedeckte Anteile werden zurückgegeben. Andere Beiträge bilden Pots; gefoldete Spieler zahlen weiter mit, sind aber nicht gewinnberechtigt. Gleiche Berechtigungen werden zusammengeführt.
 
-## Nutzen und EV-Konvention
+Rake wird einmal auf die Summe gerufener Potbeträge angewandt. Prozentrechnung, Rundung und proportionale Verteilung verwenden ganzzahlige beziehungsweise BigInt-Rechnung. Cap, Rundung und Verteilung auf die Pots sind explizite Parameter. Restchips beim Split werden in der angegebenen Reihenfolge verteilt.
 
-Intern wird ein symmetrischer Nullsummen-Nutzen verwendet:
-- Showdown ohne Bet: Vorzeichen des Handvergleichs mal P/2.
-- Bet/Call: Vorzeichen mal (P/2 + B).
-- Bet/Fold: Gewinner +P/2, Verlierer −P/2.
-- Geteilter Pot im Heads-up: Nutzen 0.
+## Nutzenkonvention
 
-Die Oberfläche addiert P/2. Dadurch ist der EV relativ zum Aufgeben des vorhandenen Pots angegeben. Fold hat EV 0; schon zuvor investierte Beträge sind versunken. Die Summe beider Root-EVs ist P.
+Für Spieler i gilt am Analyse-Einstieg:
 
-Aktions-EVs an späteren Informationsmengen werden nach gegnerischer Erreichung und den gültigen privaten Handpaaren gewichtet. Unerreichbare Mengen haben EV null als technischen Fehlwert und werden als „—“ angezeigt, nicht als Zahlenwert 0.
+U_i = Auszahlung_i einschließlich Rückgaben − terminaler River-Beitrag_i + River-Beitrag_i am Einstieg.
 
-## Exakte Best Response im Modell
+Frühere Beiträge sind versunken. Die Summe der Root-EVs ist daher Einstiegspot vor Rake minus erwarteter Rake.
 
-Der optimale Gegenspieler darf seine Entscheidung nur von eigener Hand und öffentlicher Historie abhängig machen. Deshalb erfolgt jede Maximierung erst **nach** der gewichteten Summation über unbekannte gegnerische Hände.
+Für die später angezeigten Aktions-EVs wird der seit dem Einstieg bereits investierte Betrag dieses Spielers wieder addiert. Damit ist die Vergleichsbasis der jeweils angezeigte Entscheidungspunkt, und Fold hat EV 0.
 
-Die OOP-Best-Response optimiert rückwärts seine Antwort auf eine IP-Bet und anschließend die erste Entscheidung. IP optimiert seine beiden durch OOPs öffentliche Aktion getrennten Informationsmengen.
+## Eigenes Chance-Sampling-CFR
 
-Mit den in der Oberfläche verwendeten EVs:
+Der öffentliche Spielbaum wird einmal vollständig für das Größenraster aufgebaut. Informationsmengen bestehen aus öffentlicher Historie und eigener privater Hand; fremde Karten fließen nicht in die Wahl der Strategie ein.
 
-Ausnutzbarkeit = (BR_OOP + BR_IP − P) / 2.
+Bei Chance-Sampling zieht jede Iteration einen gültigen privaten Fall aus der Modellverteilung. Der Ziehung wird Gewicht 1 gegeben: Die Chance-Wahrscheinlichkeit ist bereits durch die Ziehung enthalten. Gegenspieler-Erreichung gewichtet Regrets; eigene Erreichung gewichtet die Durchschnittsstrategie.
 
-Das ist die mittlere Verbesserung beider optimalen Gegenstrategien. Sie wird exakt im kleinen Modell berechnet und als Anteil von P angezeigt. Sie ist keine Aussage über das vollständige No-Limit-Spiel.
+Innerhalb jeder Iteration bleibt die Strategie einer Informationsmenge eingefroren. Das verhindert Änderungen während eines vollständigen Chance-Durchlaufs. Ein zusätzlicher API-Modus enumeriert alle Chance-Fälle pro Iteration und wird für Referenztests benutzt.
 
-Die Tests vergleichen Best Responses unabhängig mit der vollständigen Enumeration deterministischer Strategien in einer kleinen Range-Situation mit Gewichten und Kartenkonflikten.
+Vollständige und sampled CFR-Ergebnisse sind bei gleicher Iterationszahl unterschiedliche Näherungen. Die Auswahl wird nicht mit einer pauschalen GTO-Qualitätszusage gleichgesetzt.
 
-## Kartenbewertung und Equity
+## Exakte einseitige Best Responses
 
-Eigenständige Bewertung von fünf bis sieben Karten: Straight Flush, Vierling, Full House, Flush, Straße, Drilling, zwei Paare, ein Paar, High Card; nur relevante Kicker zählen. Asse werden auch für die niedrigste Straße verwendet.
+Nach dem Lernen wird die Durchschnittsstrategie festgehalten.
 
-Die vollständige Fünf-Karten-Prüfung enumeriert alle 2.598.960 Hände. Weitere Tests vergleichen Sieben-Karten-Werte gegen die beste der 21 Fünfer-Auswahlen.
+Für jeden Zielspieler:
+1. Chance-Wahrscheinlichkeit und gegnerische Erreichung werden nach vorne propagiert; eigene Erreichung wird ausgeschlossen.
+2. Werte werden rückwärts ausgewertet.
+3. An gegnerischen Knoten bleibt deren Strategie fest.
+4. Am eigenen Knoten werden Aktionswerte erst über unbekannte gegnerische Hände mit derselben eigenen Hand aggregiert, dann maximiert.
 
-River-Equity wird bei einem Range-Größenprodukt bis 100.000 exakt berechnet. Sonst erfolgt Monte-Carlo. Gegnerranges werden unabhängig gezogen und die gesamte Ziehung bei Kartenkonflikten verworfen. Damit entsteht die gemeinsame Produktverteilung, bedingt auf konsistente Karten. Zukünftige Boardkarten werden ohne Zurücklegen gezogen. Bei zu vielen zurückgewiesenen Ziehungen bricht die Simulation mit verständlicher Meldung ab; extrem konfliktlastige Ranges benötigen gegebenenfalls eine engere Modellierung. Mehrere Sieger teilen den Pot gleichmäßig.
+Damit werden keine hellsichtigen Gegenspieler und keine gemeinsam optimierende Gegnerkoalition modelliert.
 
-Das Monte-Carlo-Intervall nutzt die Hoeffding-Schranke für unabhängige Potanteile in [0,1]. Bei alpha = 0,05 ist der Radius sqrt(log(2/alpha)/(2*n)); das Intervall wird auf [0,1] begrenzt. Es ist konservativ, unterstützt Multiway-Splits und kollabiert bei null beobachteter Varianz nicht zu einem einzelnen Wert. Die Aussage setzt die im Monte-Carlo-Modell angenommene unabhängige Stichprobe voraus; Range- und Modellfehler sind nicht enthalten.
+Delta_i = BR_i − V_i.
+NashConv = Summe der nichtnegativen Delta_i.
+Das Oberflächenziel ist max_i Delta_i geteilt durch den Einstiegspot.
 
-## ICM
+Die klassische halbe NashConv wird nur für Heads-up ohne Rake als Ausnutzbarkeit ausgewiesen. Multiway und variabler Rake verwenden die einzelnen Verbesserungen. Eine allgemeine CFR-Konvergenzgarantie wird nicht behauptet.
 
-Exakte Malmuth-Harville-Bewertung durch dynamische Programmierung über Teilmengen bereits vergebener Plätze. Die Wahrscheinlichkeit des nächsten Platzes ist der Stack geteilt durch die Summe verbleibender Stacks.
+Ein unabhängiger Review hat die Messung gegen je 256 deterministische Strategien dreier Spieler in einem gewichteten Spiel mit Blockern und Rake geprüft; diese Enumeration ist jetzt eine dauerhafte Regression.
 
-Maximal zwölf Spieler, vollständige positive Stacks, absteigende Auszahlungen. Kein Bounty- oder Skill-Modell. Der verbleibende Stacktotal wird direkt summiert, um Auslöschung bei stark unterschiedlichen Stackgrößen zu vermeiden. Zuerst wird das Stackverhältnis berechnet und danach die Zustandswahrscheinlichkeit multipliziert; so unterläuft das Zwischenprodukt gleich kleiner subnormaler Stacks nicht.
+## Chance-Verteilung und numerische Stabilität
 
-## Grenzen und nächste fachliche Schritte
+Gültige gemeinsame private Fälle werden mit Kartenmasken ermittelt. Gewichte werden im Log-Raum relativ zum größten gültigen gemeinsamen Gewicht normalisiert. Blocker können dadurch auch extrem kleine, aber einzig gültige Kombinationen übrig lassen.
 
-- Frühere Setzrunden benötigen Chance-Knoten, deutlich größere Spielbäume und zusätzliche Validierung.
-- Weitere Betgrößen und Raises benötigen eine erweiterte Best-Response-Prüfung.
-- Rake und Turnierauszahlungen verändern das Nutzenmodell; die bisherige Nullsummen-Qualitätsaussage darf dabei nicht pauschal übernommen werden.
-- Multiway-Konvergenz und Qualitätsmetriken sind separat zu untersuchen.
-- Range-Annahmen sind Modelleingaben; der Solver rekonstruiert keine versteckten Gegnerkarten.
-- Laufzeiten dieser Entwicklung sind nicht auf dem Laptop des Nutzers gemessen.
+Die Oberfläche benutzt ausschließlich die vollständige private Verteilung. Große Range-Produkte und zu große Arbeitsmengen werden mit verständlichem Fehler abgelehnt.
+
+Die reine Entwickler-API enthält zusätzlich ein ausdrücklich ausgewähltes experimentelles Szenarienmodell. Dessen Qualitätswerte gelten nur für seine Szenarien. Insbesondere können kleine gemeinsame Stichproben künstliche Kartenkorrelationen erzeugen; sie sind kein Nachweis für GTO im ursprünglichen Spiel. Dieser Modus wird in der Benutzeroberfläche nicht angeboten.
+
+## Ressourcen und Darstellung
+
+Zentrale Limits stehen in REGELN:
+- 12.000 öffentliche Knoten.
+- 256 Aktionen Tiefe als technisches Abbruchlimit.
+- 50.000 Range-Größenprodukt für volle private Enumeration.
+- 4096 private Fälle, zusätzlich durch das gemeinsame Zellenbudget begrenzt.
+- 6.000.000 Arbeitszellen und 120.000 Informationsmengen.
+- 128 angezeigte Entscheidungspunkte, nach Nähe zum Einstieg priorisiert.
+
+Die Anzeigegrenze beschneidet weder Training des Solvers noch Qualitätsmessung; das nutzerseitige Quiz verwendet die angezeigten Entscheidungen. Noch nicht trainierte private Hände und unerreichbare Situationen sind gekennzeichnet.
+
+Das Zeitbudget begrenzt die Lernschleife. Aufbau und exakte Qualitätsmessung gehören zur separat gemessenen Gesamtzeit.
+
+## Referenzkern und übrige Berechnungen
+
+src/kern.mjs enthält weiterhin die zuvor geprüfte One-Bet-Heads-up-Implementierung. Ein Regressionstest bestätigt die Übereinstimmung von EV und Ausnutzbarkeit des generischen Full-Enumeration-CFR im identischen Referenzspiel.
+
+Kartenbewertung, Equity und ICM bleiben eigenständige Berechnungen. Die vollständige Fünf-Karten-Prüfung enumeriert 2.598.960 Hände. Monte-Carlo-Equity nutzt das konservative Hoeffding-Intervall für [0,1]-Potanteile. ICM bewertet 2–12 Spieler nach Malmuth-Harville, ohne Bounty- oder Skill-Modell.
+
+## Offene Abdeckung
+
+Der Strategie-Solver startet weiterhin auf dem River. Preflop-, Flop- und Turn-Spielbäume sowie ICM-/Bounty-Terminalwerte sind nicht implementiert. Ein diskretes Zukunftsraster ist kein vollständig ausgeschöpftes No-Limit-Größenkontinuum. Jackpot- und Promo-Abzüge sind nicht Teil des Rake-Modells.
 
 ## Primärquellen
 
-- Zinkevich, Johanson, Bowling, Piccione: [Regret Minimization in Games with Incomplete Information](https://poker.cs.ualberta.ca/publications/NIPS07-cfr.pdf).
-- [Stanford: Concentration Inequalities, Hoeffding](https://ai.stanford.edu/~gwthomas/notes/concentration.html).
+- [Poker TDA 2026 v1.1](https://www.pokertda.com/view-poker-tda-rules/), insbesondere Mindest-Raise und Wiedereröffnung.
+- [Offizielle TDA-Erläuterung kurzer Öffnungs-All-ins](https://www.pokertda.com/forum/index.php?topic=279.0).
+- Zinkevich et al.: [Regret Minimization in Games with Incomplete Information](https://poker.cs.ualberta.ca/publications/NIPS07-cfr.pdf).
+- Gibson: [Regret Minimization in Non-Zero-Sum Games](https://arxiv.org/abs/1305.0034).
+- [Stanford: Hoeffding-Schranken](https://ai.stanford.edu/~gwthomas/notes/concentration.html).
 - [ICMIZER: Basic ICM Calculator](https://support.icmpoker.com/en/articles/3699959-basic-icm-calculator).
-
-Die Implementierung und Tests stammen aus diesem Projekt. Quellen erläutern die zugrunde liegenden Verfahren.
