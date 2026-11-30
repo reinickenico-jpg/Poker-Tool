@@ -154,7 +154,7 @@ try {
     assert.equal(await page.locator("#oop").inputValue(), "AsKd,AcQc");
   });
   await schritt("Historische beliebige Betgröße und fehlerhafte Historie", async () => {
-    await page.locator(".advanced summary").click();
+    await page.locator("#solver-form .advanced summary").click();
     await page.locator("#river-historie").fill("bet 2.37");
     await page.locator("#solver-form button[type=submit]").click(); await fertig();
     assert.match(await page.locator("#knoten-auswahl option").first().textContent(), /2.37/);
@@ -171,6 +171,73 @@ try {
     assert.match(await page.locator("#solver-ergebnis").textContent(), /bereits abgeschlossen/);
     assert.equal(await page.locator("#knoten-auswahl").count(), 0);
     await page.locator("#solver-beispiel").click();
+  });
+
+  await schritt("Preflop mit getrennten 100/400/10-BB-Stacks", async () => {
+    await page.locator('[data-tab="alle"]').click(); await page.locator("#alle-beispiel").click();
+    await page.locator("#alle-form details summary").click();
+    await page.locator("#alle-episoden").selectOption("1000"); await page.locator("#alle-samples").selectOption("64");
+    await page.locator("#alle-open").fill("2.5"); await page.locator("#alle-bet").fill("50"); await page.locator("#alle-raise").fill("100");
+    await page.locator("#alle-form button[type=submit]").click(); await fertig();
+    assert.match(await page.locator("#alle-ergebnis").textContent(), /Preflop · BTN/);
+    assert.match(await page.locator("#alle-ergebnis").textContent(), /Kein GTO-Nachweis/);
+    assert.equal(await page.locator("#alle-stacks tbody tr").nth(0).locator("td").nth(3).textContent(), "100");
+    assert.equal(await page.locator("#alle-stacks tbody tr").nth(1).locator("td").nth(3).textContent(), "10");
+    assert.match(await page.locator("#alle-aktionswerte").textContent(), /Raise auf 2.5/);
+    await page.screenshot({ path: path.join(root,"test-results/preflop-stacks.png"), fullPage:true });
+  });
+  await schritt("Flop, Turn und River als eigene Strategie-Einstiege", async () => {
+    for (const phase of ["flop","turn","river"]) {
+      await page.locator("#alle-strasse").selectOption(phase); await page.locator("#alle-beispiel").click();
+      await page.locator("#alle-episoden").selectOption("1000"); await page.locator("#alle-samples").selectOption("64");
+      await page.locator("#alle-form button[type=submit]").click(); await fertig();
+      assert.match(await page.locator("#alle-ergebnis").textContent(), new RegExp(phase[0].toUpperCase()+phase.slice(1)+" · SB"));
+      assert.ok(await page.locator("#alle-aktionswerte tbody tr").count()>1);
+      assert.doesNotMatch(await page.locator("#alle-aktionswerte").textContent(), /NaN|Infinity/);
+    }
+    await page.screenshot({path:path.join(root,"test-results/alle-streets.png"),fullPage:true});
+  });
+  await schritt("Hold'em-Modell vollständig laden und ungültige Importe ablehnen", async () => {
+    const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#alle-export").click()]);
+    const m=JSON.parse(await readFile(await download.path(),"utf8"));
+    m.modell.episoden=1234; m.modell.auswertungen=128; m.modell.zeitlimitMs=4321;
+    await page.locator("#alle-stack-0").fill("250");
+    await page.locator("#alle-datei").setInputFiles({name:"holdem.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(m))});
+    await page.waitForFunction(()=>document.getElementById("meldung").textContent.includes("Hold'em-Modell geladen")); await fertig();
+    assert.equal(await page.locator("#alle-stack-0").inputValue(),"400");
+    assert.equal(await page.locator("#alle-episoden").inputValue(),"1234");
+    assert.equal(await page.locator("#alle-samples").inputValue(),"128");
+    assert.equal(await page.locator("#alle-zeit").inputValue(),"4321");
+    m.modell.episoden=0;m.modell.spieler[0].stack=999;
+    await page.locator("#alle-datei").setInputFiles({name:"fehler.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(m))});
+    await page.waitForFunction(()=>document.getElementById("meldung").textContent.includes("Trajektorienzahl ist ungültig"));await fertig();
+    assert.equal(await page.locator("#alle-stack-0").inputValue(),"400");
+  });
+  await schritt("Sechs Sitze, gefoldete Positionen und Historie vor SB", async () => {
+    await page.locator("#alle-strasse").selectOption("preflop");await page.locator("#alle-beispiel").click();
+    await page.locator("#alle-n").selectOption("6");await page.locator("#alle-hero").selectOption("5");
+    await page.locator("#alle-range-5").fill("AhKd,JsTs");
+    for(const i of[2,3,4])await page.locator("#alle-fold-"+i).check();
+    await page.locator("#alle-episoden").selectOption("1000");await page.locator("#alle-samples").selectOption("64");
+    await page.locator("#alle-form button[type=submit]").click();await fertig();
+    assert.match(await page.locator("#alle-ergebnis").textContent(),/Preflop · BTN/);
+    assert.equal(await page.locator("#alle-stacks tbody tr").count(),6);
+    await page.locator("#alle-hero").selectOption("0");await page.locator("#alle-hand").fill("As Ks");
+    await page.locator("#alle-historie").fill("raise 2.5");
+    await page.locator("#alle-form button[type=submit]").click();await fertig();
+    assert.match(await page.locator("#alle-ergebnis").textContent(),/Preflop · SB/);
+    assert.match(await page.locator("#alle-aktionswerte").textContent(),/Call/);
+  });
+  await schritt("Alle-Streets-Worker abbrechen und kleine Anzeige prüfen",async()=>{
+    await page.locator("#alle-strasse").selectOption("preflop");await page.locator("#alle-beispiel").click();
+    await page.locator("#alle-episoden").selectOption("500000");
+    await page.locator("#alle-form button[type=submit]").click();await page.locator("#abbrechen").click();await fertig();
+    assert.match(await page.locator("#meldung").textContent(),/abgebrochen/);
+    assert.equal(await page.locator("#alle-aktionswerte").count(),0);
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await page.screenshot({path:path.join(root,"test-results/alle-streets-klein.png"),fullPage:true});
+    await page.setViewportSize({width:1440,height:1100});
   });
 
   await schritt("ICM und Turnierprofil speichern und laden", async () => {

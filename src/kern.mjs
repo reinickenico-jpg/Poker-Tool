@@ -3,6 +3,15 @@
  * Karten: Rang 2..A, Farbe c/d/h/s, intern Rangindex * 4 + Farbe.
  */
 export const REGELN = Object.freeze({
+  sitzNamen: {
+    2: ["BTN/SB", "BB"], 3: ["SB", "BB", "BTN"], 4: ["SB", "BB", "CO", "BTN"],
+    5: ["SB", "BB", "UTG", "CO", "BTN"], 6: ["SB", "BB", "UTG", "HJ", "CO", "BTN"],
+    7: ["SB", "BB", "UTG", "UTG+1", "HJ", "CO", "BTN"],
+    8: ["SB", "BB", "UTG", "UTG+1", "LJ", "HJ", "CO", "BTN"],
+    9: ["SB", "BB", "UTG", "UTG+1", "UTG+2", "LJ", "HJ", "CO", "BTN"]
+  },
+  alleStrassenInfosMax: 100000, alleStrassenSchritteMax: 256, alleStrassenEpisodenMax: 500000,
+  alleStrassenAuswertungenMax: 5000, alleStrassenExploration: 0.6,
   multiwayKnotenMax: 12000, multiwayTiefeMax: 256, multiwayProduktMax: 50000,
   multiwayFaelleMax: 4096, multiwayZellenMax: 6000000, multiwayInfosMax: 120000,
   multiwayRangeMax: 1326, multiwayAnzeigeMax: 128, multiwayIterationenMax: 500000,

@@ -6,12 +6,12 @@ import { REGELN } from "../src/kern.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const lesen = (name) => readFile(path.join(root, name), "utf8");
-const [vorlage, kern, spiel, app, stil, versionText] = await Promise.all([
-  lesen("src/index.template.html"), lesen("src/kern.mjs"), lesen("src/spiel.mjs"), lesen("src/app.js"),
+const [vorlage, kern, spiel, mccfr, holdem, app, stil, versionText] = await Promise.all([
+  lesen("src/index.template.html"), lesen("src/kern.mjs"), lesen("src/spiel.mjs"), lesen("src/mccfr.mjs"), lesen("src/holdem.mjs"), lesen("src/app.js"),
   lesen("src/style.css"), lesen("VERSION")
 ]);
 const version = versionText.trim();
-const html = paketBauen({ vorlage, kern, spiel, app, stil, version, regeln: REGELN });
+const html = paketBauen({ vorlage, kern, spiel, mccfr, holdem, app, stil, version, regeln: REGELN });
 if (process.argv.includes("--check")) {
   const vorhanden = await lesen("Poker-Labor.html");
   if (vorhanden !== html) throw new Error("Poker-Labor.html ist veraltet. npm run build ausführen.");

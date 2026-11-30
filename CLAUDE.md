@@ -1,6 +1,6 @@
 # Projektanweisungen
 
-Poker-Labor ist eine kostenlose lokale Anwendung für Offline-Training und nachträgliche Handanalyse. Der mathematische Mehrspieler-River-Solver wird in diesem Repository eigenständig entwickelt.
+Poker-Labor ist eine kostenlose lokale Anwendung für Offline-Training und nachträgliche Handanalyse. Der River-Solver und der experimentelle Lerner für alle Setzrunden werden in diesem Repository eigenständig entwickelt.
 
 ## Herkunft und Technologiewahl
 
@@ -8,7 +8,7 @@ Allgemeine Regeln aus QT-Tool/CLAUDE.md und QT-Tool/Prompt_Anweisung_Senior_Entw
 
 ## Code und Daten
 
-- Fachlogik in src/kern.mjs und src/spiel.mjs ohne DOM-, Speicher- oder Netzwerkzugriffe.
+- Fachlogik in src/kern.mjs, src/spiel.mjs, src/mccfr.mjs und src/holdem.mjs ohne DOM-, Speicher- oder Netzwerkzugriffe.
 - Modellgrenzen und Einheiten explizit dokumentieren.
 - Keine stillen Fallbacks von Solver-Ergebnissen zu Heuristiken.
 - Fremde und private Daten nicht committen; synthetische Beispiele verwenden.

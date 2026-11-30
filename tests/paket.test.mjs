@@ -5,10 +5,10 @@ import { Script } from "node:vm";
 import { paketBauen } from "../src/paket.mjs";
 import { REGELN } from "../src/kern.mjs";
 const lesen = (name) => readFile(new URL("../" + name, import.meta.url), "utf8");
-const [vorlage, kern, spiel, app, stil, version] = await Promise.all([
-  lesen("src/index.template.html"), lesen("src/kern.mjs"), lesen("src/spiel.mjs"), lesen("src/app.js"), lesen("src/style.css"), lesen("VERSION")
+const [vorlage, kern, spiel, mccfr, holdem, app, stil, version] = await Promise.all([
+  lesen("src/index.template.html"), lesen("src/kern.mjs"), lesen("src/spiel.mjs"), lesen("src/mccfr.mjs"), lesen("src/holdem.mjs"), lesen("src/app.js"), lesen("src/style.css"), lesen("VERSION")
 ]);
-const args = { vorlage, kern, spiel, app, stil, version: version.trim(), regeln: REGELN };
+const args = { vorlage, kern, spiel, mccfr, holdem, app, stil, version: version.trim(), regeln: REGELN };
 test("Reproduzierbares Offline-Paket und zentrale Version", async () => {
   const html = paketBauen(args);
   assert.equal(html, await lesen("Poker-Labor.html"));
@@ -26,7 +26,7 @@ test("Worker und Oberfläche sind gültiges JavaScript", () => {
 });
 test("Windows-Zeilenenden ändern den reproduzierbaren HTML-Build nicht", () => {
   const windows = { ...args };
-  for (const key of ["vorlage", "kern", "spiel", "app", "stil"])
+  for (const key of ["vorlage", "kern", "spiel", "mccfr", "holdem", "app", "stil"])
     windows[key] = args[key].replace(/\r?\n/g, "\r\n");
   assert.equal(paketBauen(windows), paketBauen(args));
 });

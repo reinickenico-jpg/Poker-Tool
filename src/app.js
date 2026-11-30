@@ -14,7 +14,7 @@
   };
   let worker = null, auftrag = 0, aktiveForm = null, letzteLoesung = null, solverEingaben = null;
   let icmProfil = null, quiz = null, gespeichertWarnung = false;
-  let handImportGeneration = 0, sicherungGeneration = 0, solverImportGeneration = 0;
+  let handImportGeneration = 0, sicherungGeneration = 0, solverImportGeneration = 0, alleImportGeneration = 0;
   const statistikKey = "training", profileKey = "turniere";
   const speicherKey = "poker-labor.daten.v1";
 
@@ -59,7 +59,7 @@
   }
 
   function zeigeTab(name) {
-    const gueltig = ["analyse", "solver", "training", "icm", "hilfe"];
+    const gueltig = ["analyse", "alle", "solver", "training", "icm", "hilfe"];
     if (!gueltig.includes(name)) name = "analyse";
     for (const tab of gueltig) $("tab-" + tab).hidden = tab !== name;
     document.querySelectorAll("[data-tab]").forEach((button) => {
@@ -130,6 +130,10 @@
       letzteLoesung = null; solverEingaben = null; quiz = null;
       leer("solver-ergebnis", "Spielmodell geändert.", "Berechne die Strategie für diese Angaben erneut.");
       leer("training-frage", "Trainingsgrundlage geändert.", "Berechne zuerst eine neue River-Strategie.");
+    }
+    if (form === "alle-form") {
+      alleImportGeneration++;
+      leer("alle-ergebnis", "Entscheidungspunkt geändert.", "Berechne das Modell mit den aktuellen Karten, Stacks und Aktionen erneut.");
     }
     if (form === "icm-form") {
       icmProfil = null; $("profil-speichern").disabled = true;
@@ -449,6 +453,157 @@
     } catch (fehler) { if (generation===solverImportGeneration) melden(fehler.message,true); }
   });
 
+  const alleStandard = [
+    { range: "AsKs,AcQc", stack: 400 }, { range: "AdKc,QdQh", stack: 10 }, { range: "AhKd,JsTs", stack: 100 },
+    { range: "random", stack: 100 }, { range: "random", stack: 100 }, { range: "random", stack: 100 },
+    { range: "random", stack: 100 }, { range: "random", stack: 100 }, { range: "random", stack: 100 }
+  ];
+  function alleZeilen(n, daten, hero) {
+    const behalten = daten || Array.from({ length: n }, (_, i) => ({
+      range: $("alle-range-" + i)?.value ?? alleStandard[i].range,
+      stack: $("alle-stack-" + i)?.value ?? alleStandard[i].stack,
+      gefoldet: $("alle-fold-" + i)?.checked ?? false
+    }));
+    const vorher = hero ?? Number($("alle-hero").value || (n === 2 ? 0 : n - 1));
+    $("alle-spieler").replaceChildren(); $("alle-hero").replaceChildren();
+    LIMITS.sitzNamen[n].forEach((name, i) => {
+      const row = el("div", undefined, "fields alle-zeile");
+      const rLabel = el("label", "Range " + name), range = el("input");
+      range.id = "alle-range-" + i; range.value = behalten[i]?.range ?? "random"; range.spellcheck = false; range.required = true; rLabel.append(range);
+      const sLabel = el("label", "Stack " + name), stack = el("input");
+      stack.id = "alle-stack-" + i; stack.value = String(behalten[i]?.stack ?? 100); stack.inputMode = "decimal"; stack.required = true; sLabel.append(stack);
+      const fLabel = el("label", undefined, "check"), fold = el("input");
+      fold.type = "checkbox"; fold.id = "alle-fold-" + i; fold.checked = behalten[i]?.gefoldet === true;
+      fLabel.append(fold, el("span", name + " hat bereits gefoldet")); row.append(rLabel, sLabel, fLabel); $("alle-spieler").append(row);
+      const option = el("option", name); option.value = String(i); $("alle-hero").append(option);
+    });
+    $("alle-hero").value = String(vorher >= 0 && vorher < n ? vorher : n === 2 ? 0 : n - 1);
+  }
+  function allePhase() {
+    const pre = $("alle-strasse").value === "preflop";
+    $("alle-board").disabled = pre; $("alle-pot").disabled = pre; $("alle-sidepots").disabled = pre;
+    $("alle-sb").disabled = !pre; $("alle-ante").disabled = !pre; $("alle-ante-modus").disabled = !pre;
+    if (pre) { $("alle-board").value = ""; $("alle-sidepots").value = ""; }
+    $("alle-board").placeholder = pre ? "Preflop bleibt das Board leer" : { flop: "Drei Boardkarten", turn: "Vier Boardkarten", river: "Fünf Boardkarten" }[$("alle-strasse").value];
+    $("alle-pot-hinweis").textContent = pre ? "Preflop berechnen sich Pot und offene Einsätze aus Blinds und Ante."
+      : "Hauptpot vor Rake am Beginn dieser Street. Zusätzliche Sidepots werden darunter getrennt erfasst.";
+  }
+  $("alle-n").addEventListener("change", () => alleZeilen(Number($("alle-n").value)));
+  $("alle-strasse").addEventListener("change", allePhase);
+
+  function alleEingabeLesen() {
+    const n = nummer("alle-n", 2), pre = $("alle-strasse").value === "preflop";
+    const m = {
+      strasse: $("alle-strasse").value, board: pre ? "" : $("alle-board").value.trim(), hero: nummer("alle-hero"), heroHand: $("alle-hand").value.trim(),
+      spieler: Array.from({ length: n }, (_, i) => ({ range: $("alle-range-" + i).value.trim(), stack: nummer("alle-stack-" + i), gefoldet: $("alle-fold-" + i).checked })),
+      bigBlind: nummer("alle-bb", .000001), smallBlind: nummer("alle-sb", .000001), ante: nummer("alle-ante"), anteModus: $("alle-ante-modus").value,
+      einheit: nummer("alle-quantum", .000001), waehrung: $("alle-waehrung").value,
+      openGroessen: $("alle-open").value.trim().split(/[;\s]+/).filter(Boolean).map((x) => Number(x.replace(",", "."))),
+      betGroessen: potAnteile("alle-bet"), raiseGroessen: potAnteile("alle-raise"), allIn: $("alle-allin").checked, minImmer: $("alle-min").checked,
+      rake: { prozent: nummer("alle-rake"), cap: $("alle-cap").value.trim() ? nummer("alle-cap") : null,
+        rundung: $("alle-rundung").value, verteilung: $("alle-rakeverteilung").value },
+      keinFlopKeinRake: $("alle-nfnr").checked, historie: $("alle-historie").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+      episoden: nummer("alle-episoden", 100), auswertungen: nummer("alle-samples", 64), zeitlimitMs: nummer("alle-zeit", 100), seed: nummer("alle-seed")
+    };
+    if (!pre) {
+      m.pot = nummer("alle-pot", .000001);
+      if ($("alle-sidepots").value.trim()) {
+        const side = JSON.parse($("alle-sidepots").value);
+        if (!Array.isArray(side) || side.length >= n) throw new Error("Sidepots als Liste mit Betrag und Spielernummern eingeben.");
+        m.toepfe = [{ betrag: m.pot, berechtigt: Array.from({ length: n }, (_, i) => i) }, ...side.map((p) => {
+          if (!p || !Array.isArray(p.spieler)) throw new Error("Sidepot benötigt betrag und spieler.");
+          return { betrag: p.betrag, berechtigt: p.spieler.map((i) => i - 1) };
+        })];
+      }
+    }
+    return m;
+  }
+
+  function alleSetzen(m) {
+    invalidieren("alle-form");
+    $("alle-n").value = String(m.spieler.length); alleZeilen(m.spieler.length, m.spieler, m.hero);
+    const werte = {
+      "alle-strasse": m.strasse, "alle-board": m.board || "", "alle-hand": m.heroHand, "alle-waehrung": m.waehrung ?? "BB",
+      "alle-bb": m.bigBlind ?? 1, "alle-sb": m.smallBlind ?? (m.bigBlind ?? 1) / 2,
+      "alle-ante": m.ante ?? 0, "alle-ante-modus": m.anteModus ?? "alle", "alle-quantum": m.einheit ?? .01,
+      "alle-pot": m.pot ?? 6, "alle-open": (m.openGroessen ?? [2, 2.5, 3]).join(" "),
+      "alle-bet": (m.betGroessen ?? [.5, 1]).map((x) => x * 100).join(" "), "alle-raise": (m.raiseGroessen ?? [.5, 1]).map((x) => x * 100).join(" "),
+      "alle-rake": m.rake?.prozent ?? 0, "alle-cap": m.rake?.cap == null ? "" : m.rake.cap,
+      "alle-rundung": m.rake?.rundung ?? "ab", "alle-rakeverteilung": m.rake?.verteilung ?? "hauptpot",
+      "alle-historie": (m.historie ?? []).join("\n"), "alle-sidepots": m.toepfe?.length > 1 ? JSON.stringify(m.toepfe.slice(1).map((p) => ({ betrag: p.betrag, spieler: p.berechtigt.map((i) => i + 1) }))) : "",
+      "alle-episoden": m.episoden ?? 100000, "alle-samples": m.auswertungen ?? 512,
+      "alle-zeit": m.zeitlimitMs ?? LIMITS.laufzeitStandardMs, "alle-seed": m.seed ?? 20261130
+    };
+    for (const [id, wert] of Object.entries(werte)) {
+      const feld = $(id);
+      if (feld.tagName === "SELECT" && ![...feld.options].some((o) => o.value === String(wert))) {
+        const option = el("option", String(wert)); option.value = String(wert); feld.append(option);
+      }
+      feld.value = String(wert);
+    }
+    $("alle-allin").checked = m.allIn !== false; $("alle-min").checked = m.minImmer !== false;
+    $("alle-nfnr").checked = m.keinFlopKeinRake !== false; allePhase();
+  }
+  $("alle-beispiel").addEventListener("click", () => {
+    const phase = $("alle-strasse").value, pre = phase === "preflop";
+    alleSetzen({ strasse: phase, board: { preflop: "", flop: "2c 3d 4h", turn: "2c 3d 4h 8s", river: "2c 3d 4h 8s 9c" }[phase],
+      spieler: alleStandard.slice(0, 3), hero: pre ? 2 : 0, heroHand: pre ? "Ah Kd" : "As Ks", pot: pre ? undefined : 6,
+      minImmer: false, rake: { prozent: 5, cap: 3, rundung: "ab", verteilung: "hauptpot" } });
+    melden("Synthetisches " + phase + "-Modell geladen: 400/10/100 BB. Ranges und Rake sind frei gewählte Annahmen.");
+  });
+
+  function alleZeigen(r, m) {
+    const box = $("alle-ergebnis"); box.replaceChildren();
+    const unit = m.waehrung || "BB";
+    box.append(titelZeile(r.strasse[0].toUpperCase() + r.strasse.slice(1) + " · " + r.heroPosition, "Kein GTO-Nachweis"), kartenZeigen(r.heroHand + " " + m.board));
+    box.append(el("p", r.hinweis, "notice quality-note"));
+    box.append(statistikBlock([["Trajektorien", format(r.episoden, 0)], ["Lernbesuche deiner Hand", format(r.rootBesuche, 0)],
+      ["Informationsmengen", format(r.infos, 0)], ["Gesamtrechenzeit", format(r.laufzeitMs / 1000, 2) + " s"],
+      ["Untrainierte Fortsetzungen in EV-Probe", prozent(r.ungelerntAnteil)], ["Fortsetzungen mit unter 20 Besuchen", prozent(r.wenigGelerntAnteil)]]));
+    box.append(el("p", "Modell enthält: " + r.modellStrassen.join(" → ") + ". Lernstopp: " + r.stopGrund + ".", "small"));
+    if (r.rootBesuche < 20) box.append(el("p", "Deine konkrete Hand wurde bisher selten oder gar nicht gelernt. Die Frequenzen reichen für eine belastbare Entscheidung noch nicht aus.", "notice quality-note"));
+    if (r.heroRangeKombos === 1) box.append(el("p", "Deine Modellrange enthält genau eine Kombination. Die modellierten Gegner wissen damit, welche Karten du hältst. Verwende für ein übliches Informationsspiel eine vollständige eigene Range.", "notice quality-note"));
+    function tabelle(id, titel, koepfe, zeilen) {
+      box.append(el("h2", titel)); const wrap = el("div", undefined, "table-scroll"), table = el("table"), head = el("thead"), hr = el("tr");
+      wrap.id = id; koepfe.forEach((x) => hr.append(el("th", x))); head.append(hr); table.append(head); const body = el("tbody");
+      zeilen.forEach((werte) => { const tr = el("tr"); werte.forEach((x) => tr.append(el("td", x))); body.append(tr); });
+      table.append(body); wrap.append(table); box.append(wrap);
+    }
+    tabelle("alle-stacks", "Stacks und Positionen · " + unit, ["Position", "Rundenstart", "Rest am Einstieg", "Effektiv mit dir am Rundenstart"],
+      r.stacks.map((s, i) => [s.position + (i === r.hero ? " (du)" : s.gefoldet ? " · gefoldet" : ""), format(s.rundenstart), format(s.rest), i === r.hero || s.gefoldet ? "—" : format(s.effektivMitHero)]));
+    tabelle("alle-aktionswerte", "Deine Aktionen · " + unit, ["Aktion", "Modellfrequenz", "Geschätzter EV", "95%-EV-Samplingintervall"],
+      r.aktionen.map((a) => [a.aktion, prozent(a.haeufigkeit), format(a.ev, 3), format(a.intervall95[0], 3) + " bis " + format(a.intervall95[1], 3)]));
+    box.append(el("p", "Größter Stichproben-EV: " + r.hoechsterStichprobenEV + ". Das ist ein Modellvergleich ohne Nachweis für optimales Spiel. Überlappende Intervalle lassen keinen gesicherten EV-Vorsprung erkennen.", "result-note"));
+    box.append(el("p", r.auswertungen + " frische EV-Stichproben je Aktion; konservative simultane 95-%-Hoeffding-Intervalle. Sie messen nur den Samplingfehler der festgehaltenen Durchschnittsstrategie. Lernfehler, untrainierte Situationen und Range-Annahmen sind darin nicht enthalten. Fold hat relativ zum Einstieg exakt EV 0.", "small"));
+    box.append(el("p", "Vergangene Einsätze sind versunken. Einsatzgrößen bleiben ein Raster; individuelle Stacks, Blinds, Calls, Sidepots und spätere Setzrunden werden im Modell weitergeführt. ICM ist weiterhin separat.", "small"));
+  }
+  $("alle-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      invalidieren("alle-form"); const m = alleEingabeLesen();
+      rechnen("holdem", m, "alle-form", "Strategien über alle verbleibenden Streets werden gelernt und per Stichprobe ausgewertet …", (r) => alleZeigen(r, m));
+    } catch (fehler) { melden(fehler.message, true); }
+  });
+  $("alle-export").addEventListener("click", () => {
+    try { herunterladen("Poker-Labor-Alle-Streets.json", { schema: "poker-labor/holdem/1", abgeschlossen: true, version: VERSION, modell: alleEingabeLesen() }); }
+    catch (fehler) { melden(fehler.message, true); }
+  });
+  $("alle-datei").addEventListener("change", async (event) => {
+    const file = event.target.files[0]; if (!file) return;
+    const generation = ++alleImportGeneration; event.target.value = "";
+    try {
+      if (file.size > LIMITS.dateiMaxBytes) throw new Error("Die Modelldatei darf höchstens 200 KB groß sein.");
+      const text = await file.text(); if (generation !== alleImportGeneration) return;
+      const daten = JSON.parse(text);
+      if (daten?.schema !== "poker-labor/holdem/1" || daten.abgeschlossen !== true || !daten.modell) throw new Error("Unbekanntes abgeschlossenes Hold'em-Modell.");
+      const m = daten.modell;
+      rechnen("holdemPruefen", m, "alle-form", "Karten, Positionen und Modellparameter werden geprüft …", () => {
+        if (generation !== alleImportGeneration) return;
+        alleSetzen(m); zeigeTab("alle"); melden("Hold'em-Modell geladen. Ranges und Stacks vor der Analyse prüfen.");
+      });
+    } catch (fehler) { if (generation === alleImportGeneration) melden(fehler.message, true); }
+  });
+
   function statistikZeigen() {
     $("training-anzahl").textContent = format(statistik.anzahl, 0);
     $("training-verlust").textContent = statistik.anzahl ? prozent(statistik.verlust / statistik.anzahl, 3) + " Pot" : "—";
@@ -591,5 +746,5 @@
   });
 
   window.addEventListener("beforeunload", () => { if (worker) worker.terminate(); });
-  spielerZeilen(3, standardSpieler); statistikZeigen(); profileZeigen(); zeigeTab(location.hash.slice(1) || "analyse");
+  spielerZeilen(3, standardSpieler); alleZeilen(3, alleStandard, 2); allePhase(); statistikZeigen(); profileZeigen(); zeigeTab(location.hash.slice(1) || "analyse");
 })();

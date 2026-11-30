@@ -88,7 +88,7 @@ Kartenbewertung, Equity und ICM bleiben eigenständige Berechnungen. Die vollst�
 
 ## Offene Abdeckung
 
-Der Strategie-Solver startet weiterhin auf dem River. Preflop-, Flop- und Turn-Spielbäume sowie ICM-/Bounty-Terminalwerte sind nicht implementiert. Ein diskretes Zukunftsraster ist kein vollständig ausgeschöpftes No-Limit-Größenkontinuum. Jackpot- und Promo-Abzüge sind nicht Teil des Rake-Modells.
+Der hier beschriebene Referenzsolver startet auf dem River. Der neue Bereich [Alle Setzrunden](ALLE_STREETS.md) enthält zusätzlich einen experimentellen Online-Outcome-Sampling-Lerner für Preflop, Flop und Turn einschließlich aller späteren Streets, ohne vollständigen NLHE-Best-Response-Nachweis. ICM-/Bounty-Terminalwerte fehlen weiterhin. Ein diskretes Zukunftsraster ist kein vollständig ausgeschöpftes No-Limit-Größenkontinuum. Jackpot- und Promo-Abzüge sind nicht Teil des Rake-Modells.
 
 ## Primärquellen
 

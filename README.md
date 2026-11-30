@@ -10,14 +10,15 @@ Kostenloses **Offline-Training und nachträgliche Handanalyse** mit eigenem math
 
 Alternativ auf GitHub die Datei **Poker-Labor.html** öffnen und **Download raw file** verwenden. Diese eine HTML-Datei enthält die vollständige Anwendung. Eine Python-, Node- oder Solver-Installation ist für die Benutzung nicht erforderlich.
 
-Aktuelle Erweiterung: Branch **feature/multiway-rake**. Version: [VERSION](VERSION). Anleitung: [HILFE.md](HILFE.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
+Aktuelle Erweiterung: Branch **feature/alle-strassen**. Version: [VERSION](VERSION). Anleitung: [HILFE.md](HILFE.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 ## Was funktioniert?
 
 | Bereich | Tatsächliche Abdeckung |
 |---|---|
-| Eigener Solver | Generisches Chance-Sampling-CFR für 2–9 River-Spieler, variable Bet-/Raisegrößen, All-ins, Sidepots und Rake; lokale Ressourcenlimits gelten |
-| Qualitätsprüfung | Exakte einseitige Best Responses in der vollständigen privaten Modellverteilung; EVs und Verbesserung je Spieler, Iterationen und gesamte Rechenzeit |
+| Alle Setzrunden | Experimentelles Online-Outcome-Sampling-MCCFR für Preflop, Flop, Turn und River, 2–9 Sitze mit Position, individuellen Stacks, Blinds/Ante und vollständigen Fortsetzungen; kein GTO-Nachweis |
+| River-Referenzsolver | Generisches Chance-Sampling-CFR für 2–9 River-Spieler, variable Bet-/Raisegrößen, All-ins, Sidepots und Rake; lokale Ressourcenlimits gelten |
+| River-Qualitätsprüfung | Exakte einseitige Best Responses in der vollständigen privaten Modellverteilung; EVs und Verbesserung je Spieler, Iterationen und gesamte Rechenzeit |
 | Equity | No-Limit Hold'em, Preflop bis River, 2–9 Spieler gegen selbst eingegebene gewichtete Ranges |
 | Enumeration | Exakte River-Equity, wenn das Produkt der Range-Größen höchstens 100.000 ist; sonst reproduzierbares Monte-Carlo |
 | Turnier | Exaktes Malmuth-Harville-ICM für 2–12 verbleibende Spieler mit vollständigen Stacks |
@@ -29,9 +30,9 @@ Die Oberfläche zeigt **Aktionshäufigkeit**, **Equity** und **Ausnutzbarkeit** 
 
 ## Grenzen
 
-Das Zukunftsraster der Einsatzgrößen ist eine dokumentierte Abstraktion. Der Solver hat keine strategische Raise-Obergrenze; zu große Spielbäume werden abgelehnt. Die Oberfläche verwendet eine vollständige private Kartenverteilung und bietet kein automatisches Szenariensampling an. Eine allgemeine CFR-Konvergenzgarantie für Multiway oder variablen Rake besteht nicht; deshalb werden tatsächliche einseitige Verbesserungen gemessen.
+Das Zukunftsraster der Einsatzgrößen ist eine dokumentierte Abstraktion. Der River-Solver hat keine strategische Raise-Obergrenze; zu große Spielbäume werden abgelehnt. Dieser Bereich enumeriert die vollständige private Kartenverteilung und misst tatsächliche einseitige Verbesserungen. Der neue Alle-Streets-Lerner zieht laufend frische Fälle aus der ursprünglichen Verteilung und weist keine gemessene Ausnutzbarkeit aus. Eine allgemeine CFR-Konvergenzgarantie für Multiway oder variablen Rake besteht nicht.
 
-Der Strategie-Solver startet weiterhin auf dem River. Preflop-/Flop-/Turn-Strategien sowie ICM- und Bounty-Terminalwerte sind noch nicht enthalten. ICM ist separat. Jackpot- und Promo-Abzüge sind nicht Bestandteil des Rake-Modells.
+Der neue Bereich **Alle Setzrunden** umfasst auch Preflop, Flop und Turn mit allen späteren Entscheidungen. Seine Sampling-Frequenzen und EVs sind eine experimentelle Näherung ohne gemessene Ausnutzbarkeit. Untrainierte Fortsetzungen werden angezeigt; EV-Stichprobenintervalle sind kein GTO-Qualitätsintervall. Der separate River-Solver behält seine exakte Best-Response-Prüfung. ICM- und Bounty-Terminalwerte fehlen weiterhin; ICM ist separat. Jackpot- und Promo-Abzüge sind nicht Bestandteil des Rake-Modells.
 
 Eine Equity ist keine GTO-Strategie. Für mehrere Gegner wird die gemeinsame Range-Verteilung unter Ausschluss widersprüchlicher Karten verwendet. Das konservative 95-%-Intervall nach Hoeffding betrifft die Monte-Carlo-Stichprobe und erfasst keine fehlerhaften Range-Annahmen.
 
@@ -75,6 +76,8 @@ GitHub Actions prüft Mathematik, Syntax und Paket auf Linux und Windows. Eine s
 | Datei | Aufgabe |
 |---|---|
 | src/kern.mjs | Karten, Ranges, Equity, ICM, Handtextimport und geprüfter Referenzsolver |
+| src/mccfr.mjs | Eigener gleichzeitiger Outcome-Sampling-Lerner |
+| src/holdem.mjs | Alle Streets, Blinds/Positionen, eigene Stacks, Online-Deals und EV-Auswertung |
 | src/spiel.mjs | Mehrspieler-Setzlogik, Sidepots, Rake, generischer CFR-Solver und Best Responses |
 | src/app.js | Bedienoberfläche und Worker-Steuerung |
 | src/style.css | Zentrales Theme einschließlich Dunkelmodus und kleinen Displays |
@@ -88,7 +91,13 @@ GitHub Actions prüft Mathematik, Syntax und Paket auf Linux und Windows. Eine s
 
 Arbeitsweise: [CLAUDE.md](CLAUDE.md) und [Prompt_Anweisung_Senior_Entwickler.md](Prompt_Anweisung_Senior_Entwickler.md). Lizenz: [MIT](LICENSE).
 
-## Neu: Multiway, Einsatzgrößen und Rake
+## Neu: Preflop bis River mit jedem Stack
+
+Unter **Alle Setzrunden** die damalige Street, Position, eigene Hand, alle Ranges und Stacks eingeben. Preflop werden Blinds/Ante berücksichtigt; vorhandene Aktionen der aktuellen Street und gefoldete Sitze sind ergänzbar. Es werden auch die späteren Setzrunden ausgespielt. Im Beispiel BTN 100 / SB 400 / BB 10 bleibt der effektive Stack gegen SB 100 BB und gegen BB 10 BB.
+
+Der eigene neue Lerner erzeugt einen **Strategieentwurf**, keinen nachgewiesenen vollständigen GTO-Plan. Er zeigt Frequenzen, geschätzte Aktions-EVs, Samplingintervalle, Lernbesuche und untrainierte Fortsetzungen. Ein großer Stack wird nicht durch den kürzesten Tischstack ersetzt. Die Konfiguration kann exportiert und nach Prüfung geladen werden. Beispiel: [button-100-sb-400-bb-10.json](beispiel/button-100-sb-400-bb-10.json). Algorithmus, Grenzen und Bedienung: [docs/ALLE_STREETS.md](docs/ALLE_STREETS.md).
+
+## Multiway-River mit Best-Response-Prüfung
 
 Im River-Solver Spielerzahl, eigene Ranges und Reststacks wählen. Betgrößen werden als Potprozente eingegeben; Raises beziehen sich auf den Pot nach Call. All-in und zusätzliche Minimum-Größen sind zuschaltbar. Eine River-Historie erlaubt den Einstieg nach beliebigen legalen bisherigen Beträgen.
 
