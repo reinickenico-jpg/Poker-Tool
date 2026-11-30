@@ -14,6 +14,7 @@
   };
   let worker = null, auftrag = 0, aktiveForm = null, letzteLoesung = null, solverEingaben = null;
   let icmProfil = null, quiz = null, gespeichertWarnung = false;
+  let handImportGeneration = 0, sicherungGeneration = 0;
   const statistikKey = "training", profileKey = "turniere";
   const speicherKey = "poker-labor.daten.v1";
 
@@ -120,7 +121,10 @@
 
   function invalidieren(form) {
     if (aktiveForm === form) abbrechen(false);
-    if (form === "analyse-form") leer("analyse-ergebnis", "Eingaben geändert.", "Berechne die Hand mit den aktuellen Angaben erneut.");
+    if (form === "analyse-form") {
+      handImportGeneration++;
+      leer("analyse-ergebnis", "Eingaben geändert.", "Berechne die Hand mit den aktuellen Angaben erneut.");
+    }
     if (form === "solver-form") {
       letzteLoesung = null; solverEingaben = null; quiz = null;
       leer("solver-ergebnis", "Spielmodell geändert.", "Berechne die Strategie für diese Angaben erneut.");
@@ -136,6 +140,7 @@
     form.addEventListener("input", () => invalidieren(form.id));
   });
   document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => zeigeTab(b.dataset.tab)));
+  window.addEventListener("hashchange", () => zeigeTab(location.hash.slice(1)));
   $("abbrechen").addEventListener("click", () => abbrechen());
 
   function kartenZeigen(text) {
@@ -220,16 +225,18 @@
   $("hand-datei").addEventListener("change", async (event) => {
     const file = event.target.files[0];
     if (!file) return;
+    const generation = ++handImportGeneration;
+    event.target.value = "";
     try {
       if (file.size > LIMITS.dateiMaxBytes) throw new Error("Die Handdatei darf höchstens 200 KB groß sein.");
       const text = await file.text();
+      if (generation !== handImportGeneration) return;
       if (file.name.toLowerCase().endsWith(".json")) {
         const daten = JSON.parse(text);
         if (daten.schema !== "poker-labor/hand/1") throw new Error("Unbekanntes Handdatei-Format.");
         handSetzen(daten);
       } else rechnen("history", text, "analyse-form", "Abgeschlossener Handverlauf wird gelesen …", handSetzen);
-    } catch (fehler) { melden(fehler.message, true); }
-    event.target.value = "";
+    } catch (fehler) { if (generation === handImportGeneration) melden(fehler.message, true); }
   });
 
   function herunterladen(dateiname, daten) {
@@ -415,9 +422,13 @@
   $("sicherung-import").addEventListener("change", async (event) => {
     const file = event.target.files[0];
     if (!file) return;
+    const generation = ++sicherungGeneration;
+    event.target.value = "";
     try {
       if (file.size > LIMITS.dateiMaxBytes) throw new Error("Die Sicherung darf höchstens 200 KB groß sein.");
-      const daten = JSON.parse(await file.text());
+      const text = await file.text();
+      if (generation !== sicherungGeneration) return;
+      const daten = JSON.parse(text);
       if (!daten || daten.schema !== "poker-labor/sicherung/1" || !Array.isArray(daten.turniere)
         || daten.turniere.length > 20 || !daten.training) throw new Error("Unbekanntes Sicherungsformat.");
       const turniere = daten.turniere.map((p) => {
@@ -435,8 +446,7 @@
       abbrechen(false); profile = turniere; statistik = neuerStand;
       profileZeigen(); statistikZeigen(); invalidieren("icm-form");
       melden("Sicherung wiederhergestellt. Vorhandene Profile und Trainingsstatistik wurden ersetzt.");
-    } catch (fehler) { melden("Sicherung nicht übernommen: " + fehler.message, true); }
-    event.target.value = "";
+    } catch (fehler) { if (generation === sicherungGeneration) melden("Sicherung nicht übernommen: " + fehler.message, true); }
   });
 
   window.addEventListener("beforeunload", () => { if (worker) worker.terminate(); });

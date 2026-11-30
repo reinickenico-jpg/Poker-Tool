@@ -16,3 +16,7 @@
 ### Grenzen
 - Der Solver umfasst eine feste Betgröße ohne Raises oder Rake. Frühere Setzrunden, Multiway-Strategien und Turnierstrategien sind noch nicht enthalten.
 - ICM ist ein separater Rechner ohne Bountys.
+
+### Behoben
+- Überholte asynchrone Dateiimporte werden verworfen.
+- Navigation über das Markenlogo aktualisiert den sichtbaren Bereich.

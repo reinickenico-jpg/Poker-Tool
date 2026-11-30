@@ -30,3 +30,8 @@ Diese Laufzeiten wurden nicht auf dem Laptop des Nutzers gemessen.
 ## Noch zu bestätigen
 
 GitHub-Actions-Prüfungen unter Linux/Windows und Chromium-Bedienprüfung stehen zum Zeitpunkt dieses ersten Dokuments noch aus. Ein unabhängiger Review ist noch nicht erfolgt. Bis zu erfolgreichen Prüfungen keine Merge-Empfehlung.
+
+## Zusätzliche UI-Befunde
+
+- Asynchrone Dateilesevorgänge werden generationenweise zugeordnet. Ein älterer Import darf weder eine neuere Datei noch zwischenzeitliche manuelle Eingaben überschreiben. Regressionstest mit absichtlich verzögerter Datei hinzugefügt.
+- Navigation über das Markenlogo reagiert auf Hash-Änderungen; eigener Bediencheck ergänzt.

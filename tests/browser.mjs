@@ -63,6 +63,30 @@ try {
     assert.match(await page.locator("#meldung").textContent(), /abgeschlossene/);
     assert.equal(await page.locator("#hero").inputValue(), "Kc Qd");
   });
+
+  await schritt("Älterer Dateiimport überschreibt weder neuen Import noch Eingabe", async () => {
+    await page.evaluate(() => {
+      window.originalFileText = File.prototype.text;
+      File.prototype.text = async function () {
+        const text = await window.originalFileText.call(this);
+        if (this.name.startsWith("langsam")) await new Promise((resolve) => setTimeout(resolve, 400));
+        return text;
+      };
+    });
+    const a = { schema: "poker-labor/hand/1", abgeschlossen: true, hero: "As Ah", board: "", gegner: ["KsKh"] };
+    const b = { ...a, hero: "Kc Qd" };
+    await page.locator("#hand-datei").setInputFiles({ name: "langsam.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(a)) });
+    await page.locator("#hand-datei").setInputFiles({ name: "neu.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(b)) });
+    await page.waitForFunction(() => document.getElementById("hero").value === "Kc Qd");
+    await page.waitForTimeout(550);
+    assert.equal(await page.locator("#hero").inputValue(), "Kc Qd");
+    await page.locator("#hand-datei").setInputFiles({ name: "langsam.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(a)) });
+    await page.locator("#hero").fill("Qh Jh");
+    await page.waitForTimeout(550);
+    assert.equal(await page.locator("#hero").inputValue(), "Qh Jh");
+    await page.evaluate(() => { File.prototype.text = window.originalFileText; delete window.originalFileText; });
+  });
+
   await schritt("Eigenen CFR-Solver im Browser ausführen", async () => {
     await page.locator('[data-tab="solver"]').click();
     await page.locator("#solver-beispiel").click();
@@ -123,6 +147,13 @@ try {
     await page.waitForFunction(() => document.getElementById("meldung").textContent.includes("nicht übernommen"));
     assert.equal(await page.locator("#training-anzahl").textContent(), "7");
   });
+
+  await schritt("Markenlogo navigiert zur Handanalyse", async () => {
+    await page.locator(".brand").click();
+    await page.locator("#tab-analyse").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#tab-hilfe").isVisible(), false);
+  });
+
   await schritt("Kleine Anzeige und Dunkelmodus", async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
