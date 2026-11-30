@@ -217,7 +217,15 @@ export function holdemPruefen(eingabe) {
   const auswertungen = integer(eingabe.auswertungen ?? 512, "EV-Stichproben", 64, REGELN.alleStrassenAuswertungenMax);
   const zeit = integer(eingabe.zeitlimitMs ?? REGELN.laufzeitStandardMs, "Lernbudget", 100, REGELN.laufzeitMaxMs);
   const seed = integer(eingabe.seed ?? 20261130, "Startwert", 0, 4294967295);
-  return { start, n, hero, hand, ranges, episoden, auswertungen, zeit, seed };
+  // Vor einer Feldübernahme müssen sowohl das gesamte Informationsspiel als
+  // auch die spätere Abfrage dieser konkreten Hand einen gültigen Deal haben.
+  // Ein eigener Seed verändert weder die Lern- noch die EV-Zufallsfolge.
+  const ziehen = dealer(ranges, start.board);
+  const bedingt = ranges.map((r, i) => i === hero ? [{ karten: hand, gewicht: 1 }] : r);
+  const evalZiehen = dealer(bedingt, start.board);
+  const pruefRng = zufall((seed ^ 0x85ebca6b) >>> 0);
+  ziehen(pruefRng); evalZiehen(pruefRng);
+  return { start, n, hero, hand, ranges, episoden, auswertungen, zeit, seed, ziehen, evalZiehen };
 }
 
 /** Experimentelle Strategie-Näherung mit kompletten künftigen Streets.
@@ -225,8 +233,8 @@ export function holdemPruefen(eingabe) {
  */
 export function holdemLoesen(eingabe) {
   const beginn = Date.now();
-  const { start, n, hero, hand, ranges, episoden, auswertungen, zeit, seed } = holdemPruefen(eingabe);
-  const rng = zufall(seed), ziehen = dealer(ranges, start.board);
+  const { start, n, hero, hand, ranges, episoden, auswertungen, zeit, seed, ziehen, evalZiehen } = holdemPruefen(eingabe);
+  const rng = zufall(seed);
   const lerner = new OutcomeLerner({ spielerzahl: n, infosMax: REGELN.alleStrassenInfosMax,
     schritteMax: REGELN.alleStrassenSchritteMax, exploration: REGELN.alleStrassenExploration });
   const besucht = new Set(), e = start.runde.modell.einheit, rootRest = [...start.runde.rest];
@@ -250,8 +258,7 @@ export function holdemLoesen(eingabe) {
   }
   const aktionen = holdemAktionen(start), key = holdemInformation(start, hand, hero);
   const haeufigkeiten = lerner.strategie(key, aktionen.length, true), info = lerner.eintrag(key, aktionen.length, false);
-  const bedingt = ranges.map((r, i) => i === hero ? [{ karten: hand, gewicht: 1 }] : r);
-  const evalZiehen = dealer(bedingt, start.board), evalRng = zufall((seed ^ 0x9e3779b9) >>> 0);
+  const evalRng = zufall((seed ^ 0x9e3779b9) >>> 0);
   const werte = aktionen.map(() => ({ mittel: 0, m2: 0 }));
   let evalEntscheidungen = 0, ungelernt = 0, wenigGelernt = 0;
   for (let j = 0; j < auswertungen; j++) {

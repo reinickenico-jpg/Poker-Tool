@@ -29,6 +29,7 @@
 - ICM ist ein separater Rechner ohne Bountys.
 
 ### Behoben
+- Gemeinsame Kartenkonflikte und unmögliche konkrete Hero-Hände werden vor Übernahme eines Hold'em-Modells abgelehnt.
 - Heads-up-Odd-Chips beginnen auch im neuen Street-Modell links vom Button.
 - Einziger zahlungsfähiger Spieler muss gegen untervolle All-in-Blinds keine ungedeckten Zusatzchips setzen.
 - Reproduzierbarer HTML-Build bleibt bei Windows-Zeilenenden identisch.

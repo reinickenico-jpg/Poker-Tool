@@ -212,6 +212,12 @@ try {
     await page.locator("#alle-datei").setInputFiles({name:"fehler.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(m))});
     await page.waitForFunction(()=>document.getElementById("meldung").textContent.includes("Trajektorienzahl ist ungültig"));await fertig();
     assert.equal(await page.locator("#alle-stack-0").inputValue(),"400");
+    const konflikt={schema:"poker-labor/holdem/1",abgeschlossen:true,modell:{strasse:"river",board:"2c3d4h8s9c",pot:6,hero:1,heroHand:"AsQs",
+      spieler:[{stack:100,range:"AsKs"},{stack:100,range:"AsQs,AhQh"}]}};
+    await page.locator("#alle-datei").setInputFiles({name:"kartenkonflikt.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(konflikt))});
+    await page.waitForFunction(()=>document.getElementById("meldung").textContent.includes("gemeinsam nicht möglich"));await fertig();
+    assert.equal(await page.locator("#alle-stack-0").inputValue(),"400");
+    assert.equal(await page.locator("#alle-n").inputValue(),"3");
   });
   await schritt("Sechs Sitze, gefoldete Positionen und Historie vor SB", async () => {
     await page.locator("#alle-strasse").selectOption("preflop");await page.locator("#alle-beispiel").click();

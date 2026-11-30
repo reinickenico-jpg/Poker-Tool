@@ -483,7 +483,8 @@
     const pre = $("alle-strasse").value === "preflop";
     $("alle-board").disabled = pre; $("alle-pot").disabled = pre; $("alle-sidepots").disabled = pre;
     $("alle-sb").disabled = !pre; $("alle-ante").disabled = !pre; $("alle-ante-modus").disabled = !pre;
-    if (pre) { $("alle-board").value = ""; $("alle-sidepots").value = ""; }
+    if (pre) { $("alle-board").value = ""; $("alle-sidepots").value = ""; $("alle-pot").value = ""; }
+    $("alle-pot").placeholder = pre ? "Wird aus Blinds und Ante berechnet" : "Hauptpot vor Rake";
     $("alle-board").placeholder = pre ? "Preflop bleibt das Board leer" : { flop: "Drei Boardkarten", turn: "Vier Boardkarten", river: "Fünf Boardkarten" }[$("alle-strasse").value];
     $("alle-pot-hinweis").textContent = pre ? "Preflop berechnen sich Pot und offene Einsätze aus Blinds und Ante."
       : "Hauptpot vor Rake am Beginn dieser Street. Zusätzliche Sidepots werden darunter getrennt erfasst.";

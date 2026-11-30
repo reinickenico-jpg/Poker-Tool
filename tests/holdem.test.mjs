@@ -101,3 +101,10 @@ test("Modellimport lehnt abweichenden Hauptpot und nicht darstellbare Optionen a
   assert.throws(()=>holdemPruefen({...modell,chanceModus:"sampling"}),/Optionen/);
   assert.throws(()=>holdemPruefen({...modell,spieler:modell.spieler.map(p=>({...p,gefoldet:"false"}))}),/Spielerstatus/);
 });
+test("Importprüfung lehnt gemeinsame Kartenkonflikte auch bei Heros konkreter Hand ab",()=>{
+  const m={...modell,strasse:"river",board:"2c3d4h8s9c",pot:6,hero:1,heroHand:"AsQs",
+    spieler:[{stack:100,range:"AsKs"},{stack:100,range:"AsQs"}]};
+  assert.throws(()=>holdemPruefen(m),/gemeinsam nicht möglich/);
+  // Das Gesamtmodell ist möglich mit AhQh, die konkrete Hero-Hand AsQs aber nie.
+  assert.throws(()=>holdemPruefen({...m,spieler:[m.spieler[0],{stack:100,range:"AsQs,AhQh"}]}),/gemeinsam nicht möglich/);
+});
