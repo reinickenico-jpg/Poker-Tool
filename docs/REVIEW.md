@@ -46,3 +46,5 @@ Ein separater Review-Agent hat die Mathematik und Datenflüsse gelesen und zwei 
 Die unabhängige Prüfung ist ein KI-Code-Review, kein menschliches Gutachten. GitHub Actions des vorherigen UI-Fix-Stands war erfolgreich; die mathematischen Korrekturen werden erneut geprüft.
 
 3. Zusätzlich reproduzierter P3-Randwert: ICM verlor Preisgeldmasse bei subnormalen Stacks durch die Reihenfolge von Multiplikation und Division. Die Reihenfolge ist korrigiert und getestet. Der zugehörige numerische Selbstreview fand auch unterlaufende Range-Produkte und verzerrte subnormale Zufallsgrenzen; eine relative Skalierung pro Range behebt dies. Regressionen vergleichen winzige mit normalen Gewichten.
+
+4. Der Nachreview fand einen weiteren P3-Randfall: Nur extrem schwach gewichtete, gültige gemeinsame Handpaare konnten nach Blocker-Ausschluss unterlaufen. River-Solver und exakte Equity normalisieren gültige gemeinsame Gewichte jetzt im Log-Raum. Eine Regression prüft beide Wege. Die Monte-Carlo-Zurückweisung bleibt begrenzt und liefert bei zu vielen Konflikten eine Fehlermeldung statt eines Zahlenersatzes.

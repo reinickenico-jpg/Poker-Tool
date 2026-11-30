@@ -23,3 +23,4 @@
 - Zehner-Kartennotation verändert numerische Range-Gewichte nicht mehr.
 - Konservatives Hoeffding-Intervall verhindert trügerische Sicherheit bei seltenen Ergebnissen und unterstützt Multiway-Splits.
 - ICM und Range-Verteilungen bleiben bei gemeinsam sehr kleinen positiven Eingaben numerisch stabil.
+- Durch Blocker bedingte, extrem kleine gültige Handpaare bleiben bei Solver und exakter Equity erhalten.

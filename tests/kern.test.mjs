@@ -241,3 +241,16 @@ test("Gemeinsame Skalierung winziger Range-Gewichte verändert die Berechnung ni
   nah(a.oopEV, b.oopEV);
   nah(a.exploitability, b.exploitability);
 });
+
+test("Blockerbedingt winzige gültige gemeinsame Gewichte werden im Log-Raum normalisiert", () => {
+  const board = "2c4d6h8sTc";
+  const oop = "AsKs:1,AhQh:1e-200", ip = "AsAh:1,KsQd:1e-200";
+  const r = riverLoesen({ board, oop, ip, pot: 10, bet: 5, iterationen: 1000 });
+  const referenz = riverLoesen({ board, oop: "AhQh", ip: "KsQd", pot: 10, bet: 5, iterationen: 1000 });
+  assert.equal(r.kombinationsPaare, 1);
+  nah(r.oopEV, referenz.oopEV);
+  nah(r.exploitability, referenz.exploitability);
+  const e = equityBerechnen({ hero: "JcJd", board, gegner: [oop, ip] });
+  nah(e.equity, 1);
+  assert.equal(e.samples, 1);
+});

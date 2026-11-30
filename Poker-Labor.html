@@ -306,7 +306,7 @@ function equityBerechnen(eingabe) {
   eindeutig([...hero, ...board]);
   fordern(Array.isArray(eingabe.gegner) && eingabe.gegner.length >= 1
     && eingabe.gegner.length < REGELN.spielerMax, "Ein bis acht gegnerische Ranges angeben.");
-  const ranges = eingabe.gegner.map((r) => gewichteSkalieren(bereichLesen(r, [...hero, ...board])));
+  const ranges = eingabe.gegner.map((r) => bereichLesen(r, [...hero, ...board]));
   const produkt = ranges.reduce((n, r) => n * r.length, 1);
   let n = 0, gesamt = 0, anteilSum = 0, siege = 0, splits = 0;
   function auswerten(haende, vollBoard, gewicht) {
@@ -322,20 +322,32 @@ function equityBerechnen(eingabe) {
   }
   const exakt = board.length === 5 && produkt <= 100000;
   if (exakt) {
-    function kombinationen(tiefe, benutzt, haende, gewicht) {
-      if (tiefe === ranges.length) { auswerten(haende, board, gewicht); return; }
+    // Zwei Durchläufe: erst das größte GÜLTIGE gemeinsame Log-Gewicht
+    // finden, dann relativ dazu exponentieren. Große, aber durch Blocker
+    // unmögliche Kombinationen dürfen die Skala nicht bestimmen.
+    let maxLog = -Infinity;
+    function kombinationen(tiefe, benutzt, haende, logGewicht, auswertung) {
+      if (tiefe === ranges.length) {
+        if (auswertung) auswerten(haende, board, Math.exp(logGewicht - maxLog));
+        else maxLog = Math.max(maxLog, logGewicht);
+        return;
+      }
       for (const kombo of ranges[tiefe]) {
         if (!getrennt(kombo.karten, benutzt)) continue;
-        kombinationen(tiefe + 1, [...benutzt, ...kombo.karten], [...haende, kombo.karten], gewicht * kombo.gewicht);
+        kombinationen(tiefe + 1, [...benutzt, ...kombo.karten], [...haende, kombo.karten],
+          logGewicht + Math.log(kombo.gewicht), auswertung);
       }
     }
-    kombinationen(0, [...hero, ...board], [], 1);
+    kombinationen(0, [...hero, ...board], [], 0, false);
+    fordern(Number.isFinite(maxLog), "Die gegnerischen Ranges sind gemeinsam nicht möglich.");
+    kombinationen(0, [...hero, ...board], [], 0, true);
   } else {
     const ziel = zahl(eingabe.samples ?? 5000, "Samples", 100, REGELN.equitySamplesMax);
     fordern(Number.isInteger(ziel), "Samples müssen ganzzahlig sein.");
     const rng = zufall(eingabe.seed ?? 20261130);
-    const summen = ranges.map((r) => SUM(r.map((h) => h.gewicht)));
-    const kumuliert = ranges.map((r) => { let s = 0; return r.map((h) => (s += h.gewicht)); });
+    const samplingRanges = ranges.map(gewichteSkalieren);
+    const summen = samplingRanges.map((r) => SUM(r.map((h) => h.gewicht)));
+    const kumuliert = samplingRanges.map((r) => { let s = 0; return r.map((h) => (s += h.gewicht)); });
     let versuche = 0;
     while (n < ziel && versuche++ < ziel * 100) {
       // Gesamte unabhängige Ziehung verwerfen: erhält die korrekte gemeinsame
@@ -449,15 +461,15 @@ function riverLoesen(eingabe) {
   const werte0 = oop.map((c) => wertIntern([...c.karten, ...board]));
   const werte1 = ip.map((c) => wertIntern([...c.karten, ...board]));
   const paare = [];
-  const oopChance = gewichteSkalieren(oop), ipChance = gewichteSkalieren(ip);
-  let normal = 0;
+  let maxLog = -Infinity, normal = 0;
   for (let i = 0; i < oop.length; i++) for (let j = 0; j < ip.length; j++) {
     if (!getrennt(oop[i].karten, ip[j].karten)) continue;
-    const w = oopChance[i].gewicht * ipChance[j].gewicht;
-    normal += w;
-    paare.push({ i, j, w, s: Math.sign(werte0[i] - werte1[j]) });
+    const logGewicht = Math.log(oop[i].gewicht) + Math.log(ip[j].gewicht);
+    maxLog = Math.max(maxLog, logGewicht);
+    paare.push({ i, j, logGewicht, w: 0, s: Math.sign(werte0[i] - werte1[j]) });
   }
-  fordern(normal > 0, "Die beiden Ranges haben keine gemeinsam möglichen Kombinationen.");
+  fordern(paare.length > 0, "Die beiden Ranges haben keine gemeinsam möglichen Kombinationen.");
+  for (const p of paare) { p.w = Math.exp(p.logGewicht - maxLog); normal += p.w; }
   for (const p of paare) p.w /= normal;
   const counts = [oop.length, ip.length, ip.length, oop.length];
   const regrets = counts.map((n) => new Float64Array(n * 2));

@@ -2,7 +2,7 @@
 
 ## River-Spiel
 
-Zwei gewichtete private Ranges, fünf gemeinsame Karten, bestehender Pot P und feste Bet B. Gegenseitige Kartenkonflikte werden entfernt. Für gültige private Handpaare gilt die Chance-Verteilung proportional zum Produkt der Range-Gewichte, anschließend gemeinsam normalisiert. Zur numerischen Stabilität wird jede Range vor Wahrscheinlichkeitsrechnungen relativ zu ihrem größten Gewicht skaliert; die Modellverteilung bleibt dadurch unverändert.
+Zwei gewichtete private Ranges, fünf gemeinsame Karten, bestehender Pot P und feste Bet B. Gegenseitige Kartenkonflikte werden entfernt. Für gültige private Handpaare gilt die Chance-Verteilung proportional zum Produkt der Range-Gewichte, anschließend gemeinsam normalisiert. Zur numerischen Stabilität werden gültige gemeinsame Gewichte im Log-Raum gebildet und relativ zum größten gültigen gemeinsamen Log-Gewicht normalisiert. Das erhält auch sehr kleine, durch Blocker bedingte Handpaare. Monte-Carlo skaliert jede einzelne Range vor der Zufallsziehung relativ zu ihrem größten Gewicht.
 
 Vier Informationsmengen pro zugehöriger privater Hand:
 1. OOP am Anfang: Check / Bet.
@@ -52,7 +52,7 @@ Eigenständige Bewertung von fünf bis sieben Karten: Straight Flush, Vierling, 
 
 Die vollständige Fünf-Karten-Prüfung enumeriert alle 2.598.960 Hände. Weitere Tests vergleichen Sieben-Karten-Werte gegen die beste der 21 Fünfer-Auswahlen.
 
-River-Equity wird bei einem Range-Größenprodukt bis 100.000 exakt berechnet. Sonst erfolgt Monte-Carlo. Gegnerranges werden unabhängig gezogen und die gesamte Ziehung bei Kartenkonflikten verworfen. Damit entsteht die gemeinsame Produktverteilung, bedingt auf konsistente Karten. Zukünftige Boardkarten werden ohne Zurücklegen gezogen. Mehrere Sieger teilen den Pot gleichmäßig.
+River-Equity wird bei einem Range-Größenprodukt bis 100.000 exakt berechnet. Sonst erfolgt Monte-Carlo. Gegnerranges werden unabhängig gezogen und die gesamte Ziehung bei Kartenkonflikten verworfen. Damit entsteht die gemeinsame Produktverteilung, bedingt auf konsistente Karten. Zukünftige Boardkarten werden ohne Zurücklegen gezogen. Bei zu vielen zurückgewiesenen Ziehungen bricht die Simulation mit verständlicher Meldung ab; extrem konfliktlastige Ranges benötigen gegebenenfalls eine engere Modellierung. Mehrere Sieger teilen den Pot gleichmäßig.
 
 Das Monte-Carlo-Intervall nutzt die Hoeffding-Schranke für unabhängige Potanteile in [0,1]. Bei alpha = 0,05 ist der Radius sqrt(log(2/alpha)/(2*n)); das Intervall wird auf [0,1] begrenzt. Es ist konservativ, unterstützt Multiway-Splits und kollabiert bei null beobachteter Varianz nicht zu einem einzelnen Wert. Die Aussage setzt die im Monte-Carlo-Modell angenommene unabhängige Stichprobe voraus; Range- und Modellfehler sind nicht enthalten.
 
