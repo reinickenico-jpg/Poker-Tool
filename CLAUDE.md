@@ -45,6 +45,6 @@ Nur ausgeführte Prüfungen als bestanden nennen. Hardware und verbleibende Unsi
 
 ## Releases
 
-Release-Branch von main, VERSION und Changelog im Release-PR aktualisieren, prüfen und mergen. Erst danach annotierten Tag vX.Y.Z auf den Release-Merge-Commit setzen. Der Release-Workflow vergleicht Tag und VERSION, prüft und baut das Offline-Paket und hängt das Windows-ZIP an ein GitHub-Release.
+Release-Branch von main, VERSION und Changelog im Release-PR aktualisieren, prüfen und bei grünem Tests-Check mergen. Bei geänderter VERSION auf main startet der Release-Workflow. Er baut das Offline-Paket, wartet auf den grünen Tests-Push-Lauf exakt dieses Merge-Commits und setzt erst danach einen annotierten Tag vX.Y.Z auf diesen Commit. Das Windows-ZIP wird vollständig in einen Draft geladen und danach als 0.x-Vorabversion veröffentlicht. Bereits gepushte passende annotierte Tags werden ebenfalls unterstützt. Vorhandene Tags und veröffentlichte Assets werden nicht überschrieben; Wiederholungen führen eigene unvollständige Drafts weiter. Stabile 1.x-Releases benötigen einen gesondert geprüften Ablauf.
 
 Datenänderungen erhalten bestehende Felder; Schemaänderungen benötigen Sicherung, Migration und dokumentierten Rückweg.

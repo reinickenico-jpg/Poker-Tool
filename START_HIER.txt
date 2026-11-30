@@ -1,0 +1,15 @@
+Poker-Labor starten
+
+1. Die heruntergeladene ZIP vollständig entpacken.
+2. Poker-Labor.html doppelklicken und mit Edge, Chrome oder Firefox öffnen.
+3. Links "Alle Setzrunden" und danach "Beispiel laden" wählen.
+4. "Alle verbleibenden Streets berechnen" anklicken.
+
+Es ist keine Installation und kein Konto nötig. Die Anwendung läuft lokal.
+Eigene Modelle können als JSON exportiert und wieder geladen werden.
+
+Diese Vorabversion liefert experimentelle Strategienäherungen. Die Ergebnisse
+für alle Streets haben keinen vollständigen GTO-Nachweis. Unsicherheit und
+untrainierte Fortsetzungen werden angezeigt. ICM ist ein separater Rechner.
+
+Weitere Anleitung: HILFE.md.

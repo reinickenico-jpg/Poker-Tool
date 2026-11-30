@@ -1,15 +1,22 @@
 name: Release
 on:
   push:
+    branches: [main]
+    paths: [VERSION]
     tags: ['v*.*.*']
+concurrency:
+  group: poker-labor-release
+  cancel-in-progress: false
+  queue: max
 permissions:
   contents: read
 jobs:
   paket:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -17,10 +24,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '22'
-      - name: Tag gegen VERSION prüfen
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: node -e "const fs=require('node:fs'); const v=fs.readFileSync('VERSION','utf8').trim(); if(process.env.RELEASE_TAG !== 'v'+v) throw Error('Tag und VERSION stimmen nicht überein'); fs.appendFileSync(process.env.GITHUB_ENV,'RELEASE_VERSION='+v+'\n')"
+      - name: Version und Release-Ref prüfen
+        run: node scripts/release.mjs --vorbereiten
       - run: npm run check
       - run: npm test
       - run: npm run build:check
@@ -28,9 +33,14 @@ jobs:
       - name: Windows-Paket erstellen
         shell: pwsh
         run: Compress-Archive -Path dist\* -DestinationPath "Poker-Labor-$env:RELEASE_VERSION-windows.zip"
-      - name: Geprüftes Paket veröffentlichen
-        shell: pwsh
+      - name: Gebautes Paket zur Nachprüfung ablegen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Release-Paket-${{ github.run_attempt }}
+          path: Poker-Labor-*-windows.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Grüne Tests abwarten, annotierten Tag setzen und Vorabversion veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$env:RELEASE_TAG" "Poker-Labor-$env:RELEASE_VERSION-windows.zip" --verify-tag --title "Poker-Labor $env:RELEASE_VERSION" --notes-file CHANGELOG.md
+        run: node scripts/release.mjs --veroeffentlichen

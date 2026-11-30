@@ -4,13 +4,13 @@ Kostenloses **Offline-Training und nachträgliche Handanalyse** mit eigenem math
 
 ## Start unter Windows
 
-1. Das Repository als ZIP herunterladen und entpacken.
+1. Unter [Releases](https://github.com/reinickenico-jpg/Poker-Tool/releases) das Windows-ZIP herunterladen und vollständig entpacken.
 2. **Poker-Labor.html** mit Edge, Chrome oder Firefox öffnen.
 3. Unter **Handanalyse**, **River-Solver** oder **Turnier & ICM** ein Beispiel laden und berechnen.
 
 Alternativ auf GitHub die Datei **Poker-Labor.html** öffnen und **Download raw file** verwenden. Diese eine HTML-Datei enthält die vollständige Anwendung. Eine Python-, Node- oder Solver-Installation ist für die Benutzung nicht erforderlich.
 
-Aktuelle Erweiterung: Branch **feature/alle-strassen**. Version: [VERSION](VERSION). Anleitung: [HILFE.md](HILFE.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
+Die ZIP enthält **START_HIER.txt**, die fertige HTML-Datei, Hilfe und synthetische Beispielmodelle. Quellstand: **main**. Version: [VERSION](VERSION). Anleitung: [HILFE.md](HILFE.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 ## Was funktioniert?
 
@@ -103,4 +103,4 @@ Im River-Solver Spielerzahl, eigene Ranges und Reststacks wählen. Betgrößen w
 
 Rake ist mit Prozent, Cap pro Hand, Chipeinheit, Rundung und Verteilung auf Pots frei konfigurierbar. Ungerufene Beiträge werden vor Rake zurückgegeben. Beispielwerte sind keine Anbieterprofile. Hauptpot und zusätzliche bereits bestehende Sidepots sind getrennt vor Rake einzugeben.
 
-Die gesamte Konfiguration kann als River-Modell exportiert und später wieder geladen werden. Ein synthetisches Beispiel liegt in [beispiel/river-multiway.json](beispiel/river-multiway.json). Details: HILFE.md und docs/SOLVER.md. Als nächster Minor-Release ist 0.2.0 vorgesehen; VERSION wird im Release-PR aktualisiert.
+Die gesamte Konfiguration kann als River-Modell exportiert und später wieder geladen werden. Ein synthetisches Beispiel liegt in [beispiel/river-multiway.json](beispiel/river-multiway.json). Details: HILFE.md und docs/SOLVER.md. Versionsänderungen erfolgen im Release-PR; die Veröffentlichung beginnt nach dessen geprüftem Merge automatisch.

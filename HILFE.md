@@ -2,7 +2,7 @@
 
 ## Starten
 
-Die ZIP entpacken und **Poker-Labor.html** doppelklicken. Falls Windows einen anderen Dateityp öffnet: Rechtsklick → Öffnen mit → Edge, Chrome oder Firefox.
+Unter GitHub **Releases** das Windows-ZIP herunterladen, vollständig entpacken und **Poker-Labor.html** doppelklicken. **START_HIER.txt** enthält eine kurze Startanleitung. Falls Windows einen anderen Dateityp öffnet: Rechtsklick → Öffnen mit → Edge, Chrome oder Firefox.
 
 Die Anwendung benötigt keine Internetverbindung. Die mathematischen Berechnungen laufen in einem Hintergrund-Worker, damit die Oberfläche bedienbar bleibt. **Abbrechen** beendet eine laufende Berechnung.
 

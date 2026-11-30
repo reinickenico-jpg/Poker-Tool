@@ -2,7 +2,13 @@
 
 ## Unveröffentlicht
 
+## [0.2.0] - 2026-11-30
+
+Erste Vorabversion zum lokalen Ausprobieren.
+
 ### Neu
+- Windows-ZIP mit direkt startbarer HTML-Anwendung, Startanleitung und synthetischen Beispielmodellen.
+- Geprüfter Release-Ablauf: grüner Tests-Lauf des Release-Merge-Commits, annotierter Tag und Veröffentlichung als Vorabversion.
 - Experimentelles eigenes Outcome-Sampling-MCCFR für Preflop, Flop, Turn und River mit vollständigen Fortsetzungen.
 - Positionen, Heads-up-Reihenfolge, Live-Blinds, BB-Option, Antes, gefoldete Sitze und individuelle effektive Stacks.
 - Eigene Modellrange und separate konkrete Hero-Hand, frische gemeinsame Deals und Runouts ohne Kartenleck.

@@ -1,5 +1,13 @@
 # Review und Verifikation
 
+## Erste Vorabversion
+
+Release-Branch `release/0.2.0`: VERSION und Changelog wurden für die erste Veröffentlichung vorbereitet. Der Spielkern bleibt gegenüber dem geprüften Alle-Streets-Stand unverändert. Das Windows-ZIP erhält Startanleitung, Hilfe und synthetische Beispiele.
+
+Der Release-Ablauf wartet nach dem Merge auf den grünen Tests-Lauf exakt dieses Commit-SHAs, prüft den annotierten Tag und lädt das ZIP vor Veröffentlichung vollständig in einen Draft. Vorhandene Tags und veröffentlichte Dateien werden nie verschoben oder ersetzt; eigene unvollständige Drafts können weitergeführt werden. Die 0.x-Veröffentlichung bleibt ausdrücklich eine Vorabversion und wird nicht als Latest-Stable gesetzt.
+
+Sechzehn zusätzliche Release-Regressionen bestehen lokal: Metadaten, exakter grüner Commit, fehlgeschlagene neuere Prüfungen, Tag-Identität und Ref-Rennen, API-Fehler, Draft-/Upload-Reihenfolge, Wiederholungen und fehlerhafte Uploads. Ein unabhängiger P2 zu einem beim Wiederholen erneut verwendeten fehlerhaften Upload wurde durch eine dauerhaft im Draft gespeicherte ZIP-Identität korrigiert; Zweipass-Regressionsfälle prüfen erneute Ablehnung und neue Identität vor erneutem Upload. Der letzte gezielte Nachreview und die CI-Prüfungen folgen vor dem Merge. Die tatsächliche erste Veröffentlichung wird erst nach erfolgreichem Workflow als ausgeführt berichtet.
+
 ## Aktuelle Erweiterung: alle Setzrunden
 
 Stand: 30.11.2026, Branch `feature/alle-strassen`. VERSION bleibt bis zum Release-PR unverändert. Die Erweiterung enthält einen eigenständigen experimentellen Outcome-Sampling-Lerner für Preflop, Flop, Turn und River; sie behauptet keinen vollständigen NLHE-GTO-Nachweis. Die exakte River-Prüfung bleibt separat.
