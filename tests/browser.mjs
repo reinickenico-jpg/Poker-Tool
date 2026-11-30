@@ -151,7 +151,7 @@ try {
     await page.locator("#solver-datei").setInputFiles({ name: "anderes-modell.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(model)) });
     await page.waitForFunction(() => document.getElementById("meldung").textContent.includes("nicht unverändert"));
     assert.equal(await page.locator("#stack-0").inputValue(), "5");
-    assert.equal(await page.locator("#root-ev tbody tr").count(), 3);
+    assert.equal(await page.locator("#oop").inputValue(), "AsKd,AcQc");
   });
   await schritt("Historische beliebige Betgröße und fehlerhafte Historie", async () => {
     await page.locator(".advanced summary").click();

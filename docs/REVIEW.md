@@ -6,7 +6,7 @@ Stand: 30.11.2026. Anwendungsversion aus VERSION. Erweiterung auf Branch `featur
 
 Der eigene River-Solver wurde auf 2–9 Spieler mit mehreren Bet-/Raisegrößen, All-ins, Sidepots und Rake erweitert. Die Oberfläche verwendet vollständige private Kartenfälle. Größe und Anzahl der Fälle unterliegen ausgewiesenen Ressourcenlimits. Frühere Setzrunden und ICM-Terminalwerte sind weiterhin nicht enthalten.
 
-**Aktuell läuft die abschließende Prüfung.** Lokal bestehen 47 Fach- und Pakettests, Syntax- und Buildprüfung. Browser- und plattformübergreifende CI-Prüfung werden vor der Merge-Empfehlung ergänzt.
+**Aktuell läuft die abschließende Prüfung.** Lokal bestehen 48 Fach- und Pakettests, Syntax- und Buildprüfung. Browser- und plattformübergreifende CI-Prüfung werden vor der Merge-Empfehlung ergänzt.
 
 ## Fachliche Referenzen und unabhängiger Review
 
@@ -18,7 +18,9 @@ Der eigene River-Solver wurde auf 2–9 Spieler mit mehreren Bet-/Raisegrößen,
 - Erhaltung der EV-Masse inklusive erwarteten Rakes; historisch bereits investierte Beträge gelten am Analyse-Einstieg als versunken.
 - Numerik: sehr kleine gemeinsame Range-Gewichte werden im Log-Raum normalisiert.
 
-Ein separater KI-Review-Agent hat Setzlogik, Auszahlung und Best-Response-Algorithmus unabhängig geprüft und eigene Referenzrechnungen ausgeführt. Sein Befund zu physisch unmöglichen, sich überkreuzenden Anfangspots wurde behoben: Berechtigungsmengen müssen geschachtelt sein und ein Hauptpot muss alle zu Beginn lebenden Spieler enthalten. Eine Regression deckt beide Fälle ab. Der abschließende Nachreview läuft.
+Ein separater KI-Review-Agent hat Setzlogik, Auszahlung und Best-Response-Algorithmus unabhängig geprüft und eigene Referenzrechnungen ausgeführt. Sein Befund zu physisch unmöglichen, sich überkreuzenden Anfangspots wurde behoben: Berechtigungsmengen müssen geschachtelt sein und ein Hauptpot muss alle zu Beginn lebenden Spieler enthalten. Eine Regression deckt beide Fälle ab. Der unabhängige Nachreview fand keine verbleibenden fachlichen Merge-Blocker und empfiehlt den Merge vorbehaltlich erfolgreicher Gesamt- und Browserprüfungen. Alle 22 Tests des Mehrspieler-Moduls hat der Reviewer selbst ausgeführt; eine eigene gerenderte Browserprüfung hat er nicht durchgeführt.
+
+Die erste CI-Runde fand eine Plattformabweichung im HTML-Build durch gemischte Windows-Zeilenenden. Kanonische LF-Zeilenenden in Git und Normalisierung im Paketbauer beheben sie; ein CRLF/LF-Vergleich sichert dies ab. Eine falsche Browser-Testannahme zur bewussten Ergebnisinvalidierung bei Datei-Auswahl wurde korrigiert. Der erneute plattformübergreifende Lauf steht noch aus.
 
 ## Datenintegrität und Betrieb
 

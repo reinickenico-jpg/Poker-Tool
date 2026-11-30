@@ -23,6 +23,7 @@
 - ICM ist ein separater Rechner ohne Bountys.
 
 ### Behoben
+- Reproduzierbarer HTML-Build bleibt bei Windows-Zeilenenden identisch.
 - Überholte asynchrone Dateiimporte werden verworfen.
 - Navigation über das Markenlogo aktualisiert den sichtbaren Bereich.
 - Zehner-Kartennotation verändert numerische Range-Gewichte nicht mehr.

@@ -24,6 +24,12 @@ test("Worker und Oberfläche sind gültiges JavaScript", () => {
   new Script(worker); new Script(ui);
   assert.doesNotMatch(worker, /^export /m);
 });
+test("Windows-Zeilenenden ändern den reproduzierbaren HTML-Build nicht", () => {
+  const windows = { ...args };
+  for (const key of ["vorlage", "kern", "spiel", "app", "stil"])
+    windows[key] = args[key].replace(/\r?\n/g, "\r\n");
+  assert.equal(paketBauen(windows), paketBauen(args));
+});
 test("Build lehnt Versionsinjektion ab und ersetzt Dollarzeichen unverändert", () => {
   assert.throws(() => paketBauen({ ...args, version: "0.1.0<script>" }));
   const html = paketBauen({ ...args, app: 'const a = "$&"; const b = "</script>";' });
